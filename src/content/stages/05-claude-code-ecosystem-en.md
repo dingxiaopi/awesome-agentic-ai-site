@@ -566,8 +566,6 @@ On your first pass, choose only one entry that matches the exercise at hand. Fiv
 
 **Start with this chapter project:** [`tool-calling-tutor`](https://github.com/WenyuChiou/awesome-agentic-ai-zh/blob/main/examples/stage-5/tool-calling-tutor/README.en.md) ⭐⭐⭐⭐⭐ — it is a Skill example in this repository that you can follow directly. For Claude Code releases and issues, use [`anthropics/claude-code`](https://github.com/anthropics/claude-code) ⭐⭐⭐⭐⭐.
 
-<small>Information checked: 2026-08-29 UTC</small>
-
 <table align="center">
 <thead>
 <tr><th scope="col">Topic</th><th scope="col">Resource</th><th scope="col">Rating</th><th scope="col">Who it is for / what to read</th></tr>
@@ -620,6 +618,8 @@ On your first pass, choose only one entry that matches the exercise at hand. Fiv
 <tr><td><a href="https://github.com/wshobson/agents">agents</a></td><td align="center" valign="middle">⭐⭐⭐⭐</td><td>Observe the readability and permission surface of a harness through actual Agent definitions.</td></tr>
 </tbody>
 </table>
+
+<small>Information checked: 2026-08-29 UTC</small>
 
 <a id="-self-check-before-stage-6"></a>
 
