@@ -274,7 +274,7 @@ Gemini in Chrome 的官方 help 仍写明 **gradual rollout**，不是每位用�
 
 ### 练习 1（Track A）：只打开一个安全示例页
 
-把下面这段直接复制给你正在使用的 browser／computer agent：
+把下面这段复制给能操作浏览器或电脑的 Agent。运行后，确认它只打开指定的演示页。
 
 ~~~text
 只打开这个页面：<https://example.com>
@@ -355,7 +355,7 @@ print("policy checks passed")
 
 [Brave 的研究](https://brave.com/blog/indirect-prompt-injection/)显示，恶意指令可以藏在 agent 正在读的网页内容里。这不是只属于某一个 browser 的 bug；任何会读不可信内容又能采取 action 的 agent 都要防护。
 
-[Perplexity 的 BrowseSafe 响应](https://research.perplexity.ai/articles/browsesafe)说明其防御方向，但供应商 classifier 不能取代 isolation、allowlist、approval 与验证。
+[Perplexity 的 BrowseSafe 响应](https://www.perplexity.ai/hub/blog/browsesafe)说明其防御方向，但供应商 classifier 不能取代 isolation、allowlist、approval 与验证。
 
 Amazon 案件也不能简化成“某 browser 被全面禁止访问 Amazon”。[第九巡回上诉法院 2026-08-04 意见](https://cdn.ca9.uscourts.gov/datastore/opinions/2026/08/04/26-1444.pdf)讨论的是 district court 针对 password-protected Amazon sections 的 preliminary injunction；[district court order](https://cases.justia.com/federal/district-courts/california/candce/3%3A2025cv09514/459191/81/0.pdf)提供更完整的范围。这是诉讼背景，不是法律建议，也不是所有网站的通用产品状态。
 
@@ -412,7 +412,7 @@ Amazon 案件也不能简化成“某 browser 被全面禁止访问 Amazon”。
 </tbody>
 <tbody>
 <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">安全研究与响应</th><td><a href="https://brave.com/blog/indirect-prompt-injection/">Brave：indirect prompt injection</a></td><td>建立 browser-agent threat model。</td><td>研究示范不是每个产品的现状证明。</td><td align="center" valign="middle">⭐⭐⭐⭐</td></tr>
-<tr><td><a href="https://research.perplexity.ai/articles/browsesafe">Perplexity BrowseSafe</a></td><td>比较供应商响应与防御方向。</td><td>供应商说明需要与独立测试一起看。</td><td align="center" valign="middle">⭐⭐⭐</td></tr>
+<tr><td><a href="https://www.perplexity.ai/hub/blog/browsesafe">Perplexity BrowseSafe</a></td><td>比较供应商响应与防御方向。</td><td>供应商说明需要与独立测试一起看。</td><td align="center" valign="middle">⭐⭐⭐</td></tr>
 </tbody>
 </table>
 

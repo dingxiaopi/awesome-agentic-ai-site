@@ -1,6 +1,6 @@
 ---
 title: "A2 — 让 CLI agent 每次都按同一套方法做事"
-description: "这一站只解决一个问题：怎么让 CLI agent 下次进入同一个 repo 时，还记得同一套做事方法？"
+description: "你每次用 CLI agent 开始工作，都可以让它读取同一份项目规则。这一站会带你把要重复交代的事写下来。"
 section: "Track"
 sourcePath: "tracks/cli/A2-cli-workflow.zh-Hans.md"
 sourceUrl: "https://github.com/WenyuChiou/awesome-agentic-ai-zh/blob/main/tracks/cli/A2-cli-workflow.zh-Hans.md"
@@ -14,7 +14,7 @@ order: 2
 
 > [← A1 — 安全完成第一个 CLI 任务](/tracks/cli-a1-cli-intro/) · **Track A: CLI Power User** 第 2 站 · [下一站：Stage 5 的 Track A 核心](/stages/05-claude-code-ecosystem/#-进入条件与阅读路径)
 
-这一站只解决一个问题：**怎么让 CLI agent 下次进入同一个 repo 时，还记得同一套做事方法？**
+你每次用 CLI agent 开始工作，都可以让它读取同一份项目规则。这一站会带你把要重复交代的事写下来。
 
 你会把每次都要知道的规则写进 **Project instructions**，把经常重复的步骤做成 **Skill**，临时任务则留在 **One-off prompt** 里。这就像把“每天都要重新交代”改成“墙上有守则，工具箱里有操作卡”。
 

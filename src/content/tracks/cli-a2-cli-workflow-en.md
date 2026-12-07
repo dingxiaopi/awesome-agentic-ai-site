@@ -1,6 +1,6 @@
 ---
 title: "A2 — Make CLI agents follow the same method every time"
-description: "This stop answers one question: How do you make a CLI agent remember the same way of working when it enters the same repo next time?"
+description: "Each time you start work with a CLI agent, you can have it read the same project rules. This stop shows you how to write down the instructions you would otherwise keep repeating."
 section: "Track"
 sourcePath: "tracks/cli/A2-cli-workflow.en.md"
 sourceUrl: "https://github.com/WenyuChiou/awesome-agentic-ai-zh/blob/main/tracks/cli/A2-cli-workflow.en.md"
@@ -14,7 +14,7 @@ order: 2
 
 > [← A1 — Safely complete your first CLI task](/en/tracks/cli-a1-cli-intro/) · **Track A: CLI Power User** Stop 2 · [Next: Stage 5 Track A core](/en/stages/05-claude-code-ecosystem/#-entry-requirements-and-reading-paths)
 
-This stop answers one question: **How do you make a CLI agent remember the same way of working when it enters the same repo next time?**
+Each time you start work with a CLI agent, you can have it read the same project rules. This stop shows you how to write down the instructions you would otherwise keep repeating.
 
 You will put rules that must always be known into **Project instructions**, turn frequently repeated steps into a **Skill**, and leave temporary tasks in a **One-off prompt**. It is like changing “explain everything again every day” into “the rules are on the wall, and the toolbox has an instruction card.”
 
