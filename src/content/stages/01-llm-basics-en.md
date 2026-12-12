@@ -86,6 +86,8 @@ Think of these two parts as **Model + Harness**.
 
 **Check permission before acting.** Once you grant calendar access, the agent finds Tuesday afternoon. It shows you the time and waits for your approval before sending invitations.
 
+You ask, “What’s the temperature in Taipei right now?” The question alone can’t tell the model the current temperature. If your program has a weather tool, the model can ask it to look up Taipei. Your program checks that the tool is allowed and a city is named, then calls the tool. The model uses the temperature it gets back to answer you. [Try it in Stage 3](/en/stages/03-tool-use-and-hello-agent/).
+
 A **Prompt** gives the model a task and instructions. **Tools** can fetch information or take actions. **Memory** keeps information for later. **RAG** (Retrieval-Augmented Generation) finds relevant material so the model can answer with it.
 
 ![From data through pre-training and post-training to inference. The right panel lists the prompt, RAG, memory, tools, and harness used in an agent system.](/upstream/resources/diagrams/model-lifecycle-to-agent.en.png)
@@ -590,7 +592,7 @@ A **Typed Decision Model** picks among preset answers, scores them, or returns p
 | Model | What to know first |
 | :--- | :--- |
 | <a href="#user-content-model-family-claude"><strong>Claude Haiku 5.5</strong></a> · <a href="#user-content-model-family-claude"><strong>Claude Opus 5.5</strong></a> | Try Haiku for the exercise. Compare Opus (frontier) for harder work. |
-| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Astra</strong></a> | Start with Sol for general work. Compare Astra (frontier) for harder work. |
+| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.3 Astra</strong></a> | Start with Sol for general work. Compare Astra (frontier) for harder work. |
 | <a href="#user-content-model-family-gemini"><strong>Gemini 4 Hydrogen</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Neon</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Carbon</strong></a> | Check the supported input formats. Compare Carbon (frontier) for harder work. |
 | <a href="#user-content-model-family-kimi"><strong>Kimi K3.1 Pro</strong></a> | Check input limits when working with long documents. |
 | <a href="#user-content-model-family-qwen"><strong>Qwen4-Max</strong></a> | A cloud model from the Qwen family. |
@@ -757,43 +759,45 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 <table data-model-family="GPT" align="center">
   <thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">Models</th><td>GPT-6.2 Astra (<code>gpt-6.2-astra</code>)</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">Models</th><td>GPT-6.3 Astra (<code>gpt-6.3-astra</code>)</td></tr>
     <tr><td>GPT-6.2 Sol (<code>gpt-6.2-sol</code>)</td></tr>
     <tr><td>GPT-6.1 Terra (<code>gpt-6.1-terra</code>)</td></tr>
     <tr><td>GPT-6 Luna (<code>gpt-6-luna</code>)</td></tr>
   </tbody>
   <tbody data-field="status">
     <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">Status</th><td>Generally available API models on paid tiers.</td></tr>
-    <tr><td>Astra and Sol 6.2 are in Preview in ChatGPT Work and Codex desktop. Regular Chat has its own model choices.</td></tr>
+    <tr><td>Astra 6.3 began rolling out on 2026-12-11 in ChatGPT Work and Codex for Plus, Pro, Business, Edu, and Enterprise. API usage is billed separately.</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1.05M context. 128K max output. Astra and Sol 6.2 accept up to 922K input.</td></tr>
+    <tr><th scope="row">Context</th><td>1.05M context, with up to 128K output. Astra 6.3 and Sol 6.2 take up to 922K input tokens.</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="rowgroup" rowspan="6" align="center" valign="middle">Price or license</th><td>Standard API, short context, US$ per million tokens. Read as input / cache read / cache write (30 minutes) / output.</td></tr>
-    <tr><td>Astra 6.2 · $8/$0.40/$10/$40</td></tr>
+    <tr><th scope="rowgroup" rowspan="7" align="center" valign="middle">Price or license</th><td>Standard API, short context, US$ per million text tokens. Read as input / cache read / cache write (30 minutes) / output.</td></tr>
+    <tr><td>Astra 6.3 · $8/$0.40/$10/$40</td></tr>
+    <tr><td>Astra 6.3 Standard long context (over 272K input) · $16/$0.80/$20/$60</td></tr>
     <tr><td>Sol 6.2 · $2/$0.10/$2.50/$10</td></tr>
     <tr><td>Terra 6.1 · $1/$0.05/$1.25/$5</td></tr>
     <tr><td>Luna · $0.10/$0.01/$0.125/$0.50</td></tr>
-    <tr><td>12-hour cache writes · Astra 6.2 $20 · Sol 6.2 $5. Terra 6.1 $2.50 · Luna $0.25</td></tr>
+    <tr><td>12-hour cache writes · Astra 6.3 costs $20 for short context and $40 for long context. Short context: Sol 6.2 costs $5, Terra 6.1 costs $2.50, and Luna costs $0.25.</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">Good for</th><td>Astra 6.2 for difficult reasoning and coding. Sol 6.2 for everyday coding and Agent work.</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Good for</th><td>Astra 6.3 for complex coding or research. Sol 6.2 for everyday coding and Agent work.</td></tr>
+    <tr><td>Astra 6.3 accepts audio directly. To analyze video, use the video understanding tool in the Responses API. The model returns text. Check tool pricing separately. Short-context Standard audio is billed at 1,200 input tokens per minute.</td></tr>
     <tr><td>Terra 6.1 for images and on-screen actions. Luna for simple, repeated tasks.</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Limits</th><td>For Astra and Sol 6.2 and Terra 6.1, tool calling requires Responses API. Chat Completions has no tool calling.</td></tr>
-    <tr><td>For Astra and Sol 6.2, select reasoning effort <code>low</code> or higher. For all four models, above 272K input, input and cache rates are 2× and output costs 1.5× for the whole request.</td></tr>
-    <tr><td>Batch costs half of Standard and Fast costs 2×. Terra 6.1 and Luna also offer half-price Flex. Tools may cost extra.</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Limits</th><td>Use the Responses API for Agent tool calls. Terra 6.1 cannot call tools through Chat Completions. Fixed reasoning effort starts at <code>low</code> for Astra 6.3 and Sol 6.2.</td></tr>
+    <tr><td>For these four models, requests above 272K input tokens use long-context rates for the entire request. Input and cache cost 2 times as much. Output costs 1.5 times as much.</td></tr>
+    <tr><td>Batch costs half of Standard and Fast costs 2 times as much at the same context length. Astra 6.3 supports neither Flex nor Ultrafast. Terra 6.1 and Luna also have half-price Flex.</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Official source</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">GPT-6.2 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Official source</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra">GPT-6.3 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
     <tr><td><a href="https://developers.openai.com/api/docs/models/gpt-6.1-terra">GPT-6.1 Terra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-luna">GPT-6 Luna</a></td></tr>
-    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> · <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">ChatGPT release notes</a></td></tr>
+    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> · <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra launch announcement</a></td></tr>
   </tbody>
 </table>
 
-<small>Checked · 2026-10-26 UTC · 2026-11-19 UTC</small>
+<small>Checked · 2026-12-11 UTC · Astra 6.3 API and pricing · Other GPT models checked 2026-10-26 and 2026-11-19 UTC</small>
 
 </details>
 
@@ -958,6 +962,10 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 
 <small>Checked · 2026-11-30 UTC · official docs, no live API test</small>
 
+<p class="model-release-note">For self-hosting, see <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>. Its weights use Apache 2.0. The usual <a href="https://ollama.com/library/qwen4">Ollama</a> builds download about 36–37 GB. Actual memory use depends on your settings.</p>
+
+<small>Qwen4-35B-A3B weights and download size checked · 2026-12-11 UTC</small>
+
 </details>
 
 <details class="model-family" markdown="1">
@@ -1044,27 +1052,34 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 <table data-model-family="MiniMax" align="center">
   <thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">Models</th><td>MiniMax M3</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Models</th><td>MiniMax M4 (<code>MiniMax-M4</code>)</td></tr>
+    <tr><td>MiniMax M3.1 Flash (<code>MiniMax-M3.1-Flash</code>)</td></tr>
+    <tr><td>MiniMax M3</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">Status</th><td>Open weights</td></tr>
+    <tr><th scope="row">Status</th><td>M4 and M3.1 Flash: available via MiniMax API<br />M3: legacy API and open weights</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M</td></tr>
+    <tr><th scope="row">Context</th><td>M4 and M3: 1M tokens. For M3.1 Flash, check the endpoint documentation</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">Price or license</th><td>MiniMax API promotional price per million input/cache-read/output tokens: ≤512K US$0.30/$0.06/$1.20; 512K–1M US$0.60/$0.12/$2.40; MiniMax Community License</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">Price or license</th><td>Per million input / cached input / output tokens</td></tr>
+    <tr><td>M4: US$0.80/$0.05/$3.10</td></tr>
+    <tr><td>M3.1 Flash: US$0.15/$0.015/$0.60</td></tr>
+    <tr><td>M3 weights use the MiniMax Community License</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">Good for</th><td>Text, vision, coding, and self-hosting work</td></tr>
+    <tr><th scope="row">Good for</th><td>M4: multi-step coding or visual tasks. M3.1 Flash: repeated text tasks. M3: compare for self-hosting</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">Limits</th><td>Promotions and reseller prices may change; not Apache/MIT</td></tr>
+    <tr><th scope="row">Limits</th><td>M4 weights are planned. Read the M3 license before self-hosting or distributing the weights</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">Official source</th><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3 model card</a> · <a href="https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise">MiniMax API pricing</a></td></tr>
+    <tr><th scope="row">Official source</th><td><a href="https://platform.minimax.io/docs/pricing/overview">MiniMax API</a> · <a href="https://www.minimax.io/blog/m4">MiniMax M4</a> · <a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3</a></td></tr>
   </tbody>
 </table>
+
+<small>Checked · 2026-12-11 UTC · Official docs, API not tested</small>
 
 </details>
 
@@ -1076,31 +1091,32 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 <table data-model-family="Muse" align="center">
   <thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">Models</th><td>Muse Wonder (<code>muse-wonder-1.0</code>)</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">Models</th><td>Muse Wonder (<code>muse-wonder-1.0</code>)</td></tr>
     <tr><td>Muse Spark 1.3 (<code>muse-spark-1.3</code> / <code>muse-spark-1.3-contributor</code>)</td></tr>
+    <tr><td>Muse Ember 1.1 (<code>muse-ember-1.1</code>)</td></tr>
     <tr><td>Muse Glimmer 30B</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">Status</th><td>Wonder/Spark: available on API; Glimmer: open weights</td></tr>
+    <tr><th scope="row">Status</th><td>Wonder and Spark: preview API. Ember: API access in Standard mode. Glimmer: open weights</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>Wonder/Spark: 1,048,576; Glimmer: 131K</td></tr>
+    <tr><th scope="row">Context</th><td>Wonder, Spark and Ember: 1,048,576. Glimmer: 131K</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">Price or license</th><td>Per million input/cache-hit/output tokens. Wonder Standard: US$4/$0.20/$20. Spark Standard: US$1.25/$0.15/$4.25. Spark Contributor: US$0.10/$0.002/$0.20, allowing Meta to train on content. Glimmer: Apache 2.0</td></tr>
+    <tr><th scope="row">Price or license</th><td>Per million input/cache-hit/output tokens. Wonder Standard: US$4/$0.20/$20. Spark Standard: US$1.25/$0.15/$4.25. Spark Contributor: US$0.10/$0.002/$0.20, allowing Meta to train on content. Glimmer: Apache 2.0<br />Ember 1.1 Standard: US$0.07/$0.002/$0.35. No long-context surcharge</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">Good for</th><td>Wonder for comparing long tasks and multi-file coding. Spark for focused cloud tasks; Glimmer for local agents</td></tr>
+    <tr><th scope="row">Good for</th><td>Wonder for comparing long tasks and multi-file coding. Spark for focused cloud tasks; Glimmer for local agents. Ember can handle repeated classification, field extraction, or tool calls.</td></tr>
   </tbody>
   <tbody data-field="limits">
     <tr><th scope="row">Limits</th><td>Product Muse, API models, and open weights differ. Wonder API has no Contributor mode. Wonder Full requires specific Muse Code subscriptions, not max effort. Spark 1.3 audio support remains incomplete</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">Official source</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API models</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">Pricing and data plans</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a></td></tr>
+    <tr><th scope="row">Official source</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API models</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">Pricing and data plans</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a> · <a href="https://dev.meta.ai/docs/muse-ember">Muse Ember</a></td></tr>
   </tbody>
 </table>
 
-<small>Checked · 2026-10-15 UTC</small>
+<small>Checked · 2026-12-11 UTC · Official docs, API not tested</small>
 
 </details>
 
@@ -1182,31 +1198,31 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 <table data-model-family="GLM" align="center">
   <thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">Models</th><td>GLM-5.3</td></tr>
+    <tr><th scope="row">Models</th><td>GLM-5.4 (<code>glm-5.4</code>)</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">Status</th><td>Generally available</td></tr>
+    <tr><th scope="row">Status</th><td>Available via the Z.ai Model API</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M (128K output)</td></tr>
+    <tr><th scope="row">Context</th><td>1M tokens, up to 128K output</td></tr>
   </tbody>
   <tbody data-field="pricing">
     <tr><th scope="row">Price or license</th><td>API: US$1.40/$0.26/$4.40 per million tokens for input/cache hit/output</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">Good for</th><td>Chinese agents, tool use, reasoning</td></tr>
+    <tr><th scope="row">Good for</th><td>Takes text, images, or files and returns text. Useful for multi-step tool work or coding from screenshots</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">Limits</th><td>Text-only; reasoning is always enabled</td></tr>
+    <tr><th scope="row">Limits</th><td>Reasoning is always enabled. See the model card for downloadable GLM-5.3 weights</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">Official source</th><td><a href="https://docs.z.ai/guides/llm/glm-5.3">GLM-5.3 docs</a> · <a href="https://docs.z.ai/guides/overview/pricing">GLM API pricing</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3 (downloadable weights)</a></td></tr>
+    <tr><th scope="row">Official source</th><td><a href="https://docs.z.ai/guides/llm/glm-5.4">GLM-5.4</a> · <a href="https://docs.z.ai/guides/overview/pricing">Z.ai API</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3</a></td></tr>
   </tbody>
 </table>
 
-<p class="model-release-note">Z.ai announced GLM-5.4 on 2026-11-23. It is available in Coding Plan, ZCode and Z.ai Chat. The public model API is pending a security assessment. Z.ai released no open weights at launch. The API details above apply to GLM-5.3. <a href="https://z.ai/blog/glm-5.4">Z.ai announcement</a> · <a href="https://docs.z.ai/guides/llm/glm-5.4">Developer docs</a> <br>The Coding Plan model ID is <code>glm-5.4</code>; Claude Code uses <code>glm-5.4[1m]</code> for 1M context. This does not make the public model API available. <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
+<p class="model-release-note">The model is also available through <a href="https://mistral.ai/news/glm-5-4/">Mistral Cloud</a>. The Coding Plan can use <code>glm-5.4[1m]</code> in Claude Code. Its usage is separate from the Model API. <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
 
-<small>Checked · 2026-11-25 UTC · 2026-11-30 UTC · official docs, no live API test</small>
+<small>Checked · 2026-12-11 UTC · Official docs, API not tested</small>
 
 </details>
 
@@ -1279,7 +1295,7 @@ Fable 5.2 and Mythos 5.2 were released on 2026-11-09. This is a documentation up
 <details markdown="1">
 <summary>What to check for different tasks</summary>
 
-- **Coding or tool use.** Compare GPT-6.2 Sol, Astra, or Gemini 4 Neon on a small task of your own. Check that the model supports the tools you need.
+- **Coding or tool use.** Compare GPT-6.2 Sol, GPT-6.3 Astra, or Gemini 4 Neon on a small task of your own. Check that the model supports the tools you need.
 - **Long documents, images, or video.** Check what Gemini 4 Hydrogen or Kimi K3.1 Pro accepts, then try your own material.
 - **Chinese text.** Compare DeepSeek V4.1 Flash and GLM-5.3 on the same task. Check prices, output limits, and availability.
 - **Classifying or scoring fixed choices.** Jev 1.13 (service in early access) returns probabilities for Choice, Score, or Noul. Have a person or another model review low-confidence results. Ask for human approval before a high-risk action.
@@ -1292,12 +1308,15 @@ For an agent that listens and answers by voice in real time, start with [Gemini 
 **API and decision-model electives**: finish a standard request first, then compare what your task needs.
 
 - **Ultrafast (paid lower-latency tier)** speeds up Astra and Sol 6.2 and other supported models. Check the [official guide](https://developers.openai.com/api/docs/guides/ultrafast-mode) for current rates.
+- **Persistent reasoning** · Give Astra a task it can work through step by step, checking its results along the way. This experimental API feature gives one reasoning window up to 24 hours. See the [official guide](https://developers.openai.com/api/docs/guides/persistent-reasoning) before setting tool permissions, spending limits, and where a person should confirm.
 <!-- decision-electives:start -->
 - **Decisions API (a judgment interface, generally available)**: asks `gpt-6-luna` to classify, score, or estimate a probability from fixed answers. Each request allows up to 400 questions and does not execute tools. Standard cache-miss input is US$0.10 per million tokens, with no output-token charge. Check the [official guide](https://developers.openai.com/api/docs/guides/decisions) for caching, long-context, and regional surcharges; this is not the price of ordinary text generation.
 - **Clef (a self-hostable decision model)**: gives text, images, and fixed choices a probability per answer; it does not write prose. Cloudflare's 27B weights use Apache-2.0. It is not a Jev model or a chat model. The [official model card](https://huggingface.co/Cloudflare/clef) uses H200 hardware in its test environment, which does not guarantee an ordinary laptop can run it. This is optional reading, not a local-run test.
 
 Neither score is permission to act. Test errors with your own cases, then have code check permissions; hand uncertain or high-risk cases to a person.
 <!-- decision-electives:end -->
+
+<small>Persistent reasoning checked · 2026-12-11 UTC</small>
 
 <small>GPT electives checked · 2026-10-15 UTC</small>
 

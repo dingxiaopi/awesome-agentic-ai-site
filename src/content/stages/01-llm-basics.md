@@ -86,6 +86,8 @@ order: 1
 
 **執行前先確認權限。** 你允許 Agent 讀行事曆後，它找到週二下午。它先把時間給你看，等你同意才寄邀請。
 
+你問：「台北現在幾度？」光看這句話，模型不知道現在的氣溫。如果你的程式接了天氣工具，模型可以請它幫忙查。程式先確認這個工具可以用、城市也填好了，才去查，再把氣溫交給模型回答你。[到 Stage 3 試一次](/zh-tw/stages/03-tool-use-and-hello-agent/)。
+
 **Prompt（提示詞）** 告訴模型任務和規則。**Tools（工具）** 可以查資料或執行動作。**Memory（記憶）** 保存之後會用到的資訊。**RAG**（Retrieval-Augmented Generation，檢索增強生成）先找資料，再讓模型用找到的資料回答。
 
 ![從資料、預訓練、後訓練到推論。右側列出 Agent 系統可搭配的提示詞、RAG、記憶、工具與執行架構。](/upstream/resources/diagrams/model-lifecycle-to-agent.png)
@@ -590,7 +592,7 @@ print(f"💡 跑這次完全沒花錢（除了你的電力）")
 | 型號 | 先知道什麼 |
 | :--- | :--- |
 | <a href="#user-content-model-family-claude"><strong>Claude Haiku 5.5</strong></a> · <a href="#user-content-model-family-claude"><strong>Claude Opus 5.5</strong></a> | Haiku 可拿來做本章練習。較難的任務再比較 Opus（高階）。 |
-| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Astra</strong></a> | 一般任務可先試 Sol。較難的任務再比較 Astra（高階）。 |
+| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.3 Astra</strong></a> | 一般任務可先試 Sol。較難的任務再比較 Astra（高階）。 |
 | <a href="#user-content-model-family-gemini"><strong>Gemini 4 Hydrogen</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Neon</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Carbon</strong></a> | 先查模型支援哪些輸入。較難的任務再比較 Carbon（高階）。 |
 | <a href="#user-content-model-family-kimi"><strong>Kimi K3.1 Pro</strong></a> | 要讀長文件，先查輸入上限。 |
 | <a href="#user-content-model-family-qwen"><strong>Qwen4-Max</strong></a> | Qwen 家族的雲端版本。 |
@@ -757,43 +759,45 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 <table data-model-family="GPT" align="center">
   <thead><tr><th scope="col">欄位</th><th scope="col">內容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">目前推薦型號</th><td>GPT-6.2 Astra（<code>gpt-6.2-astra</code>）</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">目前推薦型號</th><td>GPT-6.3 Astra（<code>gpt-6.3-astra</code>）</td></tr>
     <tr><td>GPT-6.2 Sol（<code>gpt-6.2-sol</code>）</td></tr>
     <tr><td>GPT-6.1 Terra（<code>gpt-6.1-terra</code>）</td></tr>
     <tr><td>GPT-6 Luna（<code>gpt-6-luna</code>）</td></tr>
   </tbody>
   <tbody data-field="status">
     <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">狀態</th><td>正式 API 模型，無免費層。</td></tr>
-    <tr><td>Astra／Sol 6.2 在 ChatGPT Work 與 Codex 桌面版為 Preview。一般 Chat 有自己的模型選項。</td></tr>
+    <tr><td>Astra 6.3 自 2026-12-11 起在 ChatGPT Work 與 Codex 分批開放。適用 Plus、Pro、Business、Edu、Enterprise。API 依用量計費。</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1.05M context。最大輸出 128K。Astra／Sol 6.2 最大輸入 922K。</td></tr>
+    <tr><th scope="row">Context</th><td>1.05M context。最大輸出 128K。Astra 6.3 與 Sol 6.2 最大輸入 922K。</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="rowgroup" rowspan="6" align="center" valign="middle">價格或授權</th><td>Standard API 短上下文，每百萬 token（US$）。順序為輸入／快取讀取／快取寫入（30 分鐘）／輸出。</td></tr>
-    <tr><td>Astra 6.2 · $8/$0.40/$10/$40。</td></tr>
+    <tr><th scope="rowgroup" rowspan="7" align="center" valign="middle">價格或授權</th><td>Standard API 短上下文，每百萬文字 token（US$）。順序為輸入／快取讀取／快取寫入（30 分鐘）／輸出。</td></tr>
+    <tr><td>Astra 6.3 · $8/$0.40/$10/$40。</td></tr>
+    <tr><td>Astra 6.3 Standard 長上下文（超過 272K 輸入）· $16/$0.80/$20/$60。</td></tr>
     <tr><td>Sol 6.2 · $2/$0.10/$2.50/$10。</td></tr>
     <tr><td>Terra 6.1 · $1/$0.05/$1.25/$5。</td></tr>
     <tr><td>Luna · $0.10/$0.01/$0.125/$0.50。</td></tr>
-    <tr><td>12 小時快取寫入 · Astra 6.2 $20 · Sol 6.2 $5。Terra 6.1 $2.50 · Luna $0.25。</td></tr>
+    <tr><td>12 小時快取寫入 · Astra 6.3 短上下文 $20、長上下文 $40。Sol 6.2 $5、Terra 6.1 $2.50、Luna $0.25 為短上下文費率。</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">適合做什麼</th><td>Astra 6.2 適合複雜推理與程式。Sol 6.2 適合日常程式和 Agent 工作。</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">適合做什麼</th><td>Astra 6.3 適合複雜程式或研究。Sol 6.2 適合日常程式和 Agent 工作。</td></tr>
+    <tr><td>Astra 6.3 可直接接收音訊。要分析影片，透過 Responses API 呼叫影片理解工具。模型回傳文字，工具費另查。Standard 短上下文的音訊每分鐘以 1,200 個輸入 token 計費。</td></tr>
     <tr><td>Terra 6.1 適合看圖與操作畫面。Luna 適合簡單、重複任務。</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">限制</th><td>Astra／Sol 6.2 與 Terra 6.1 的工具呼叫須用 Responses API。Chat Completions 不支援工具呼叫。</td></tr>
-    <tr><td>Astra／Sol 6.2 的推理強度至少選 <code>low</code>。這四款模型超過 272K 輸入時，整次請求的輸入和快取費率為 2 倍。輸出為 1.5 倍。</td></tr>
-    <tr><td>Batch 為 Standard 半價，Fast 為 2 倍。Terra 6.1／Luna 也有半價 Flex。工具可能另計費。</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">限制</th><td>Agent 要呼叫工具，先用 Responses API。Terra 6.1 的 Chat Completions 無法呼叫工具。Astra 6.3 與 Sol 6.2 的固定推理強度從 <code>low</code> 起。</td></tr>
+    <tr><td>這四款模型超過 272K 輸入時，整次請求改採長上下文費率。輸入與快取為 2 倍，輸出為 1.5 倍。</td></tr>
+    <tr><td>Batch 為 Standard 半價，Fast 為 2 倍，皆依同等上下文長度計算。Astra 6.3 不支援 Flex 或 Ultrafast。Terra 6.1／Luna 有半價 Flex。</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">官方來源</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">GPT-6.2 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">官方來源</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra">GPT-6.3 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
     <tr><td><a href="https://developers.openai.com/api/docs/models/gpt-6.1-terra">GPT-6.1 Terra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-luna">GPT-6 Luna</a></td></tr>
-    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API 價格</a> · <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">ChatGPT 發布紀錄</a></td></tr>
+    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API 價格</a> · <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra 官方發布</a></td></tr>
   </tbody>
 </table>
 
-<small>查核日期 · 2026-10-26 UTC · 2026-11-19 UTC</small>
+<small>查核日期 · 2026-12-11 UTC · Astra 6.3 API 與價格 · 其他 GPT 型號 2026-10-26／2026-11-19 UTC</small>
 
 </details>
 
@@ -958,6 +962,10 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 
 <small>查核日期 · 2026-11-30 UTC · 官方文件，未實測 API</small>
 
+<p class="model-release-note">想自架可另看 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>。權重採 Apache 2.0。<a href="https://ollama.com/library/qwen4">Ollama</a> 常用版本約 36–37 GB，這是下載大小，實際需要多少記憶體還要看設定。</p>
+
+<small>Qwen4-35B-A3B 權重與下載大小 · 2026-12-11 UTC</small>
+
 </details>
 
 <details class="model-family" markdown="1">
@@ -1044,27 +1052,34 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 <table data-model-family="MiniMax" align="center">
   <thead><tr><th scope="col">欄位</th><th scope="col">內容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">目前推薦型號</th><td>MiniMax M3</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">目前推薦型號</th><td>MiniMax M4（<code>MiniMax-M4</code>）</td></tr>
+    <tr><td>MiniMax M3.1 Flash（<code>MiniMax-M3.1-Flash</code>）</td></tr>
+    <tr><td>MiniMax M3</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">狀態</th><td>開放權重</td></tr>
+    <tr><th scope="row">狀態</th><td>M4／M3.1 Flash：MiniMax API 可用<br />M3：舊版 API，也提供開放權重</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M</td></tr>
+    <tr><th scope="row">Context</th><td>M4／M3：1M token。M3.1 Flash：以端點文件為準</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">價格或授權</th><td>MiniMax API 官網列的優惠價：context ≤512K 為每百萬輸入／cache read／輸出 token US$0.30/$0.06/$1.20；512K–1M 為 US$0.60/$0.12/$2.40；權重採 MiniMax Community License</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">價格或授權</th><td>每百萬輸入／快取讀取／輸出 token</td></tr>
+    <tr><td>M4：US$0.80/$0.05/$3.10</td></tr>
+    <tr><td>M3.1 Flash：US$0.15/$0.015/$0.60</td></tr>
+    <tr><td>M3 權重採 MiniMax Community License</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">適合做什麼</th><td>文字、視覺、coding 與自架工作</td></tr>
+    <tr><th scope="row">適合做什麼</th><td>M4：跨多步的程式或視覺任務。M3.1 Flash：反覆處理簡單文字任務。M3：需要自架時比較</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">限制</th><td>優惠與轉售平台價格可能變動；不是 Apache／MIT，使用或散布權重要先讀授權</td></tr>
+    <tr><th scope="row">限制</th><td>M4 權重仍待發布。自架或散布 M3 權重前先讀授權</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方來源</th><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3 model card</a> · <a href="https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise">MiniMax API 定價</a></td></tr>
+    <tr><th scope="row">官方來源</th><td><a href="https://platform.minimax.io/docs/pricing/overview">MiniMax API</a> · <a href="https://www.minimax.io/blog/m4">MiniMax M4</a> · <a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3</a></td></tr>
   </tbody>
 </table>
+
+<small>查核日期 · 2026-12-11 UTC · 官方文件，未實測 API</small>
 
 </details>
 
@@ -1076,31 +1091,32 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 <table data-model-family="Muse" align="center">
   <thead><tr><th scope="col">欄位</th><th scope="col">內容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">目前推薦型號</th><td>Muse Wonder（<code>muse-wonder-1.0</code>）</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">目前推薦型號</th><td>Muse Wonder（<code>muse-wonder-1.0</code>）</td></tr>
     <tr><td>Muse Spark 1.3（<code>muse-spark-1.3</code>／<code>muse-spark-1.3-contributor</code>）</td></tr>
+    <tr><td>Muse Ember 1.1（<code>muse-ember-1.1</code>）</td></tr>
     <tr><td>Muse Glimmer 30B</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">狀態</th><td>Wonder／Spark：API 可用；Glimmer：開放權重</td></tr>
+    <tr><th scope="row">狀態</th><td>Wonder／Spark：Preview API；Ember：API 可用（僅 Standard 模式）；Glimmer：開放權重</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>Wonder／Spark：1,048,576；Glimmer：131K</td></tr>
+    <tr><th scope="row">Context</th><td>Wonder／Spark／Ember：1,048,576；Glimmer：131K</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">價格或授權</th><td>每百萬輸入／cache hit／輸出 token。Wonder Standard：US$4/$0.20/$20。Spark Standard：US$1.25/$0.15/$4.25。Spark Contributor：US$0.10/$0.002/$0.20，允許 Meta 用內容訓練模型。Glimmer：Apache 2.0</td></tr>
+    <tr><th scope="row">價格或授權</th><td>每百萬輸入／cache hit／輸出 token。Wonder Standard：US$4/$0.20/$20。Spark Standard：US$1.25/$0.15/$4.25。Spark Contributor：US$0.10/$0.002/$0.20，允許 Meta 用內容訓練模型。Glimmer：Apache 2.0<br />Ember 1.1 Standard：US$0.07/$0.002/$0.35。長輸入不加價</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">適合做什麼</th><td>Wonder 比較長任務與多檔程式工作。Spark 做較聚焦的雲端工作；Glimmer 做本機 Agent</td></tr>
+    <tr><th scope="row">適合做什麼</th><td>Wonder 比較長任務與多檔程式工作。Spark 做較聚焦的雲端工作；Glimmer 做本機 Agent。Ember 可用來反覆做分類、擷取欄位或呼叫工具。</td></tr>
   </tbody>
   <tbody data-field="limits">
     <tr><th scope="row">限制</th><td>產品 Muse、API 模型、開放權重是不同東西。Wonder API 沒有 Contributor。Wonder Full 只在特定 Muse Code 訂閱提供，不能用 max effort 取得。Spark 1.3 音訊支援仍不完整</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方來源</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API 模型</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">價格與資料方案</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a></td></tr>
+    <tr><th scope="row">官方來源</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API 模型</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">價格與資料方案</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a> · <a href="https://dev.meta.ai/docs/muse-ember">Muse Ember</a></td></tr>
   </tbody>
 </table>
 
-<small>查核日期 · 2026-10-15 UTC</small>
+<small>查核日期 · 2026-12-11 UTC · 官方文件，未實測 API</small>
 
 </details>
 
@@ -1182,31 +1198,31 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 <table data-model-family="GLM" align="center">
   <thead><tr><th scope="col">欄位</th><th scope="col">內容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">目前推薦型號</th><td>GLM-5.3</td></tr>
+    <tr><th scope="row">目前推薦型號</th><td>GLM-5.4 (<code>glm-5.4</code>)</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">狀態</th><td>正式可用</td></tr>
+    <tr><th scope="row">狀態</th><td>Z.ai Model API 可用</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M（輸出 128K）</td></tr>
+    <tr><th scope="row">Context</th><td>1M token，輸出上限 128K</td></tr>
   </tbody>
   <tbody data-field="pricing">
     <tr><th scope="row">價格或授權</th><td>API：輸入／cache hit／輸出各 US$1.40／$0.26／$4.40，每百萬 tokens</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">適合做什麼</th><td>中文 agent、工具使用、推理</td></tr>
+    <tr><th scope="row">適合做什麼</th><td>可讀文字、圖片或檔案，回傳文字。適合多步工具任務或看著畫面寫程式</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">限制</th><td>純文字；reasoning 一律啟用</td></tr>
+    <tr><th scope="row">限制</th><td>推理一律啟用。可下載的 GLM-5.3 權重另見官方模型卡</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方來源</th><td><a href="https://docs.z.ai/guides/llm/glm-5.3">GLM-5.3 文件</a> · <a href="https://docs.z.ai/guides/overview/pricing">GLM API 定價</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3 (可下載權重)</a></td></tr>
+    <tr><th scope="row">官方來源</th><td><a href="https://docs.z.ai/guides/llm/glm-5.4">GLM-5.4</a> · <a href="https://docs.z.ai/guides/overview/pricing">Z.ai API</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3</a></td></tr>
   </tbody>
 </table>
 
-<p class="model-release-note">Z.ai 於 2026-11-23 公布 GLM-5.4。Coding Plan、ZCode 和 Z.ai Chat 已提供。公開模型 API 仍待安全評估，發布時未釋出開放權重。上表為 GLM-5.3 的 API 規格。 <a href="https://z.ai/blog/glm-5.4">Z.ai 公告</a> · <a href="https://docs.z.ai/guides/llm/glm-5.4">開發者文件</a> <br>Coding Plan 型號是 <code>glm-5.4</code>。Claude Code 的 1M 用法是 <code>glm-5.4[1m]</code>。這不代表公開模型 API 已開放。 <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
+<p class="model-release-note">也可用 <a href="https://mistral.ai/news/glm-5-4/">Mistral Cloud</a> 的託管 API。Claude Code 的 Coding Plan 可用 <code>glm-5.4[1m]</code>，用量和 Model API 分開。 <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
 
-<small>查核日期 · 2026-11-25 UTC · 2026-11-30 UTC · 官方文件，未實測 API</small>
+<small>查核日期 · 2026-12-11 UTC · 官方文件，未實測 API</small>
 
 </details>
 
@@ -1279,7 +1295,7 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 <details markdown="1">
 <summary>按任務找模型時要查什麼？</summary>
 
-- **寫程式或用工具**：先用自己的小題目比較 GPT-6.2 Sol、Astra 或 Gemini 4 Neon，確認模型支援需要的工具。
+- **寫程式或用工具**：先用自己的小題目比較 GPT-6.2 Sol、GPT-6.3 Astra 或 Gemini 4 Neon，確認模型支援需要的工具。
 - **長文件、圖片或影音**：先查 Gemini 4 Hydrogen 或 Kimi K3.1 Pro 支援哪些輸入，再用自己的資料試一次。
 - **中文文字任務**：可用同一題比較 DeepSeek V4.1 Flash 和 GLM-5.3 的答案，再看價格、輸出上限和可用性。
 - **在固定選項中分類或評分**：Jev 1.13（服務 Early access）回傳 Choice、Score 或 Noul 的機率結果。低信心時請人或另一個模型複查。要執行高風險動作，先請人批准。
@@ -1292,12 +1308,15 @@ Fable 5.2 與 Mythos 5.2 於 2026-11-09 發布。這是文件更新，不是真�
 **API 與決策模型選讀**：完成一般請求後，再依任務需求比較。
 
 - **Ultrafast（加價低延遲服務層）**：讓 Astra／Sol 6.2 等支援的模型更快回應。先查 [官方指南](https://developers.openai.com/api/docs/guides/ultrafast-mode)與當期費率。
+- **持續推理（Persistent Reasoning）** · 先把一個任務交給 Astra 分步做，做完一步就看結果，再決定下一步。這是 API 的實驗功能，單次推理時限最長 24 小時。先讀 [官方指南](https://developers.openai.com/api/docs/guides/persistent-reasoning)，再決定工具權限、費用與何時停下來請人確認。
 <!-- decision-electives:start -->
 - **Decisions API（判斷介面，正式可用）**：讓 `gpt-6-luna` 從固定答案中分類、評分或估計機率。每次請求最多 400 個問題，不會自己執行工具。一般未命中快取輸入為 US$0.10／百萬 token，不收輸出 token 費。快取、長上下文與區域加價另查 [官方指南](https://developers.openai.com/api/docs/guides/decisions)；這不是一般文字生成的價格。
 - **Clef（可自架的決策模型）**：把文字、圖片與固定選項交給它，取回各答案的機率，不用它寫文章。Cloudflare 的 27B 權重採 Apache-2.0；它不是 Jev 的型號，也不是聊天模型。[官方模型卡](https://huggingface.co/Cloudflare/clef) 的實測環境使用 H200，不能據此保證一般筆電可跑。這裡只提供選讀，未實測本機執行。
 
 兩者的分數都不是行動許可。先用自己的案例檢查錯誤，再由程式檢查權限；不確定或高風險時交給人。
 <!-- decision-electives:end -->
+
+<small>Persistent Reasoning（持續推理）查核 · 2026-12-11 UTC</small>
 
 <small>GPT 選讀查核 · 2026-10-15 UTC</small>
 

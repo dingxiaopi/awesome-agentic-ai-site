@@ -86,6 +86,8 @@ order: 1
 
 **执行前先确认权限。** 你允许 Agent 读取日历后，它找到周二下午。它先把时间给你看，等你同意才发邀请。
 
+你问：“台北现在多少度？”光看这句话，模型不知道现在的气温。如果你的程序接了天气工具，模型可以请它帮忙查。程序先确认这个工具可以用、城市也填好了，才去查，再把气温交给模型回答你。[到 Stage 3 试一次](/stages/03-tool-use-and-hello-agent/)。
+
 **Prompt（提示词）** 告诉模型任务和规则。**Tools（工具）** 可以查资料或执行动作。**Memory（记忆）** 保存之后会用到的信息。**RAG**（Retrieval-Augmented Generation，检索增强生成）先找资料，再让模型用找到的资料回答。
 
 ![从数据、预训练、后训练到推理。右侧列出 Agent 系统可搭配的提示词、RAG、记忆、工具与执行架构。](/upstream/resources/diagrams/model-lifecycle-to-agent.zh-Hans.png)
@@ -590,7 +592,7 @@ print("💡 本次调用为 $0（不含电费）")
 | 型号 | 先知道什么 |
 | :--- | :--- |
 | <a href="#user-content-model-family-claude"><strong>Claude Haiku 5.5</strong></a> · <a href="#user-content-model-family-claude"><strong>Claude Opus 5.5</strong></a> | Haiku 可用来做本章练习。较难的任务再比较 Opus（高阶）。 |
-| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Astra</strong></a> | 一般任务可以先试 Sol。较难的任务再比较 Astra（高阶）。 |
+| <a href="#user-content-model-family-gpt"><strong>GPT-6.2 Sol</strong></a> · <a href="#user-content-model-family-gpt"><strong>GPT-6.3 Astra</strong></a> | 一般任务可以先试 Sol。较难的任务再比较 Astra（高阶）。 |
 | <a href="#user-content-model-family-gemini"><strong>Gemini 4 Hydrogen</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Neon</strong></a> · <a href="#user-content-model-family-gemini"><strong>Gemini 4 Carbon</strong></a> | 先查模型支持哪些输入。较难的任务再比较 Carbon（高阶）。 |
 | <a href="#user-content-model-family-kimi"><strong>Kimi K3.1 Pro</strong></a> | 需要读长文档时，先查输入上限。 |
 | <a href="#user-content-model-family-qwen"><strong>Qwen4-Max</strong></a> | Qwen 家族的云端版本。 |
@@ -757,43 +759,45 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 <table data-model-family="GPT" align="center">
   <thead><tr><th scope="col">栏位</th><th scope="col">内容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">当前推荐型号</th><td>GPT-6.2 Astra（<code>gpt-6.2-astra</code>）</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">当前推荐型号</th><td>GPT-6.3 Astra（<code>gpt-6.3-astra</code>）</td></tr>
     <tr><td>GPT-6.2 Sol（<code>gpt-6.2-sol</code>）</td></tr>
     <tr><td>GPT-6.1 Terra（<code>gpt-6.1-terra</code>）</td></tr>
     <tr><td>GPT-6 Luna（<code>gpt-6-luna</code>）</td></tr>
   </tbody>
   <tbody data-field="status">
     <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">状态</th><td>正式 API 模型，无免费层。</td></tr>
-    <tr><td>Astra／Sol 6.2 在 ChatGPT Work 与 Codex 桌面版为 Preview。一般 Chat 有自己的模型选项。</td></tr>
+    <tr><td>Astra 6.3 自 2026-12-11 起在 ChatGPT Work 与 Codex 分批开放。适用 Plus、Pro、Business、Edu、Enterprise。API 按用量计费。</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1.05M context。最大输出 128K。Astra／Sol 6.2 最大输入 922K。</td></tr>
+    <tr><th scope="row">Context</th><td>1.05M context。最大输出 128K。Astra 6.3 与 Sol 6.2 最大输入 922K。</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="rowgroup" rowspan="6" align="center" valign="middle">价格或授权</th><td>Standard API 短上下文，每百万 token（US$）。顺序为输入／缓存读取／缓存写入（30 分钟）／输出。</td></tr>
-    <tr><td>Astra 6.2 · $8/$0.40/$10/$40。</td></tr>
+    <tr><th scope="rowgroup" rowspan="7" align="center" valign="middle">价格或授权</th><td>Standard API 短上下文，每百万文本 token（US$）。顺序为输入／缓存读取／缓存写入（30 分钟）／输出。</td></tr>
+    <tr><td>Astra 6.3 · $8/$0.40/$10/$40。</td></tr>
+    <tr><td>Astra 6.3 Standard 长上下文（超过 272K 输入）· $16/$0.80/$20/$60。</td></tr>
     <tr><td>Sol 6.2 · $2/$0.10/$2.50/$10。</td></tr>
     <tr><td>Terra 6.1 · $1/$0.05/$1.25/$5。</td></tr>
     <tr><td>Luna · $0.10/$0.01/$0.125/$0.50。</td></tr>
-    <tr><td>12 小时缓存写入 · Astra 6.2 $20 · Sol 6.2 $5。Terra 6.1 $2.50 · Luna $0.25。</td></tr>
+    <tr><td>12 小时缓存写入 · Astra 6.3 短上下文 $20、长上下文 $40。Sol 6.2 $5、Terra 6.1 $2.50、Luna $0.25 为短上下文费率。</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="rowgroup" rowspan="2" align="center" valign="middle">适合做什么</th><td>Astra 6.2 适合复杂推理与编程。Sol 6.2 适合日常编程和 Agent 工作。</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">适合做什么</th><td>Astra 6.3 适合复杂编程或研究。Sol 6.2 适合日常编程和 Agent 工作。</td></tr>
+    <tr><td>Astra 6.3 可直接接收音频。要分析视频，通过 Responses API 调用视频理解工具。模型返回文本，工具费用另查。Standard 短上下文的音频每分钟按 1,200 个输入 token 计费。</td></tr>
     <tr><td>Terra 6.1 适合看图与操作界面。Luna 适合简单、重复任务。</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">限制</th><td>Astra／Sol 6.2 与 Terra 6.1 的工具调用须用 Responses API。Chat Completions 不支持工具调用。</td></tr>
-    <tr><td>Astra／Sol 6.2 的推理强度至少选 <code>low</code>。这四款模型超过 272K 输入时，整次请求的输入和缓存费率为 2 倍。输出为 1.5 倍。</td></tr>
-    <tr><td>Batch 为 Standard 半价，Fast 为 2 倍。Terra 6.1／Luna 也有半价 Flex。工具可能另计费。</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">限制</th><td>Agent 要调用工具，先用 Responses API。Terra 6.1 的 Chat Completions 无法调用工具。Astra 6.3 与 Sol 6.2 的固定推理强度从 <code>low</code> 起。</td></tr>
+    <tr><td>这四款模型超过 272K 输入时，整个请求改用长上下文费率。输入和缓存为 2 倍，输出为 1.5 倍。</td></tr>
+    <tr><td>Batch 为 Standard 半价，Fast 为 2 倍，均按相同上下文长度计算。Astra 6.3 不支持 Flex 或 Ultrafast。Terra 6.1／Luna 有半价 Flex。</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">官方来源</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">GPT-6.2 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">官方来源</th><td><a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra">GPT-6.3 Astra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a></td></tr>
     <tr><td><a href="https://developers.openai.com/api/docs/models/gpt-6.1-terra">GPT-6.1 Terra</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-luna">GPT-6 Luna</a></td></tr>
-    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API 价格</a> · <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">ChatGPT 发布记录</a></td></tr>
+    <tr><td><a href="https://developers.openai.com/api/docs/pricing">OpenAI API 价格</a> · <a href="https://openai.com/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra 官方发布</a></td></tr>
   </tbody>
 </table>
 
-<small>核查日期 · 2026-10-26 UTC · 2026-11-19 UTC</small>
+<small>核查日期 · 2026-12-11 UTC · Astra 6.3 API 与价格 · 其他 GPT 型号 2026-10-26／2026-11-19 UTC</small>
 
 </details>
 
@@ -958,6 +962,10 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 
 <small>核查日期 · 2026-11-30 UTC · 官方文档，未实测 API</small>
 
+<p class="model-release-note">要自行部署可另看 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>。权重采用 Apache 2.0。<a href="https://ollama.com/library/qwen4">Ollama</a> 常用版本约 36–37 GB，这是下载大小，实际需要多少内存还要看设置。</p>
+
+<small>Qwen4-35B-A3B 权重与下载大小 · 2026-12-11 UTC</small>
+
 </details>
 
 <details class="model-family" markdown="1">
@@ -1044,27 +1052,34 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 <table data-model-family="MiniMax" align="center">
   <thead><tr><th scope="col">栏位</th><th scope="col">内容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">当前推荐型号</th><td>MiniMax M3</td></tr>
+    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">当前推荐型号</th><td>MiniMax M4（<code>MiniMax-M4</code>）</td></tr>
+    <tr><td>MiniMax M3.1 Flash（<code>MiniMax-M3.1-Flash</code>）</td></tr>
+    <tr><td>MiniMax M3</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">状态</th><td>开放权重</td></tr>
+    <tr><th scope="row">状态</th><td>M4／M3.1 Flash：MiniMax API 可用<br />M3：旧版 API，也提供开放权重</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M</td></tr>
+    <tr><th scope="row">Context</th><td>M4／M3：1M token。M3.1 Flash：以端点文档为准</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">价格或授权</th><td>MiniMax API 优惠价（每百万输入／cache read／输出 token）：≤512K 为 US$0.30/$0.06/$1.20；512K–1M 为 US$0.60/$0.12/$2.40；权重使用 MiniMax Community License</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">价格或授权</th><td>每百万输入／缓存读取／输出 token</td></tr>
+    <tr><td>M4：US$0.80/$0.05/$3.10</td></tr>
+    <tr><td>M3.1 Flash：US$0.15/$0.015/$0.60</td></tr>
+    <tr><td>M3 权重采用 MiniMax Community License</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">适合做什么</th><td>文本、视觉、coding 与自部署工作</td></tr>
+    <tr><th scope="row">适合做什么</th><td>M4：多步编程或视觉任务。M3.1 Flash：反复处理简单文本任务。M3：需要自行部署时比较</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">限制</th><td>优惠与转售平台价格可能变动；不是 Apache／MIT</td></tr>
+    <tr><th scope="row">限制</th><td>M4 权重仍待发布。自行部署或分发 M3 权重前先读许可</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方来源</th><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3 model card</a> · <a href="https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise">MiniMax API 定价</a></td></tr>
+    <tr><th scope="row">官方来源</th><td><a href="https://platform.minimax.io/docs/pricing/overview">MiniMax API</a> · <a href="https://www.minimax.io/blog/m4">MiniMax M4</a> · <a href="https://huggingface.co/MiniMaxAI/MiniMax-M3">MiniMax M3</a></td></tr>
   </tbody>
 </table>
+
+<small>核查日期 · 2026-12-11 UTC · 官方文档，未实测 API</small>
 
 </details>
 
@@ -1076,31 +1091,32 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 <table data-model-family="Muse" align="center">
   <thead><tr><th scope="col">栏位</th><th scope="col">内容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="rowgroup" rowspan="3" align="center" valign="middle">当前推荐型号</th><td>Muse Wonder（<code>muse-wonder-1.0</code>）</td></tr>
+    <tr><th scope="rowgroup" rowspan="4" align="center" valign="middle">当前推荐型号</th><td>Muse Wonder（<code>muse-wonder-1.0</code>）</td></tr>
     <tr><td>Muse Spark 1.3（<code>muse-spark-1.3</code>／<code>muse-spark-1.3-contributor</code>）</td></tr>
+    <tr><td>Muse Ember 1.1（<code>muse-ember-1.1</code>）</td></tr>
     <tr><td>Muse Glimmer 30B</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">状态</th><td>Wonder／Spark：API 可用；Glimmer：开放权重</td></tr>
+    <tr><th scope="row">状态</th><td>Wonder／Spark：Preview API；Ember：API 可用（仅 Standard 模式）；Glimmer：开放权重</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>Wonder／Spark：1,048,576；Glimmer：131K</td></tr>
+    <tr><th scope="row">Context</th><td>Wonder／Spark／Ember：1,048,576；Glimmer：131K</td></tr>
   </tbody>
   <tbody data-field="pricing">
-    <tr><th scope="row">价格或授权</th><td>每百万输入／cache hit／输出 token。Wonder Standard：US$4/$0.20/$20。Spark Standard：US$1.25/$0.15/$4.25。Spark Contributor：US$0.10/$0.002/$0.20，允许 Meta 用内容训练模型。Glimmer：Apache 2.0</td></tr>
+    <tr><th scope="row">价格或授权</th><td>每百万输入／cache hit／输出 token。Wonder Standard：US$4/$0.20/$20。Spark Standard：US$1.25/$0.15/$4.25。Spark Contributor：US$0.10/$0.002/$0.20，允许 Meta 用内容训练模型。Glimmer：Apache 2.0<br />Ember 1.1 Standard：US$0.07/$0.002/$0.35。长输入不加价</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">适合做什么</th><td>Wonder 比较长任务与多文件编程工作。Spark 做较聚焦的云端工作；Glimmer 做本地 Agent</td></tr>
+    <tr><th scope="row">适合做什么</th><td>Wonder 比较长任务与多文件编程工作。Spark 做较聚焦的云端工作；Glimmer 做本地 Agent。Ember 可用来反复做分类、提取字段或调用工具。</td></tr>
   </tbody>
   <tbody data-field="limits">
     <tr><th scope="row">限制</th><td>产品 Muse、API 模型、开放权重是不同东西。Wonder API 没有 Contributor。Wonder Full 只在特定 Muse Code 订阅提供，不能用 max effort 取得。Spark 1.3 音频支持仍不完整</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方来源</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API 模型</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">价格与数据方案</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a></td></tr>
+    <tr><th scope="row">官方来源</th><td><a href="https://dev.meta.ai/docs/models">Meta Model API 模型</a> · <a href="https://dev.meta.ai/docs/pricing-rate-limits">价格与数据方案</a> · <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B">Muse Glimmer</a> · <a href="https://dev.meta.ai/docs/muse-ember">Muse Ember</a></td></tr>
   </tbody>
 </table>
 
-<small>核查日期 · 2026-10-15 UTC</small>
+<small>核查日期 · 2026-12-11 UTC · 官方文档，未实测 API</small>
 
 </details>
 
@@ -1182,31 +1198,31 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 <table data-model-family="GLM" align="center">
   <thead><tr><th scope="col">栏位</th><th scope="col">内容</th></tr></thead>
   <tbody data-field="models">
-    <tr><th scope="row">当前推荐型号</th><td>GLM-5.3</td></tr>
+    <tr><th scope="row">当前推荐型号</th><td>GLM-5.4 (<code>glm-5.4</code>)</td></tr>
   </tbody>
   <tbody data-field="status">
-    <tr><th scope="row">状态</th><td>正式可用</td></tr>
+    <tr><th scope="row">状态</th><td>Z.ai Model API 可用</td></tr>
   </tbody>
   <tbody data-field="context">
-    <tr><th scope="row">Context</th><td>1M（输出 128K）</td></tr>
+    <tr><th scope="row">Context</th><td>1M token，输出上限 128K</td></tr>
   </tbody>
   <tbody data-field="pricing">
     <tr><th scope="row">价格或授权</th><td>API：输入／cache hit／输出分别为 US$1.40／$0.26／$4.40，每百万 tokens</td></tr>
   </tbody>
   <tbody data-field="use">
-    <tr><th scope="row">适合做什么</th><td>中文 agent、工具使用、推理</td></tr>
+    <tr><th scope="row">适合做什么</th><td>可读文本、图片或文件，返回文本。适合多步工具任务或看着界面编程</td></tr>
   </tbody>
   <tbody data-field="limits">
-    <tr><th scope="row">限制</th><td>纯文本；reasoning 始终启用</td></tr>
+    <tr><th scope="row">限制</th><td>推理始终开启。可下载的 GLM-5.3 权重另见官方模型卡</td></tr>
   </tbody>
   <tbody data-field="sources">
-    <tr><th scope="row">官方来源</th><td><a href="https://docs.z.ai/guides/llm/glm-5.3">GLM-5.3 文档</a> · <a href="https://docs.z.ai/guides/overview/pricing">GLM API 定价</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3 (可下载权重)</a></td></tr>
+    <tr><th scope="row">官方来源</th><td><a href="https://docs.z.ai/guides/llm/glm-5.4">GLM-5.4</a> · <a href="https://docs.z.ai/guides/overview/pricing">Z.ai API</a> · <a href="https://huggingface.co/zai-org/GLM-5.3">GLM-5.3</a></td></tr>
   </tbody>
 </table>
 
-<p class="model-release-note">Z.ai 于 2026-11-23 公布 GLM-5.4。Coding Plan、ZCode 和 Z.ai Chat 已提供。公开模型 API 仍待安全评估，发布时未发布开放权重。上表为 GLM-5.3 的 API 规格。 <a href="https://z.ai/blog/glm-5.4">Z.ai 公告</a> · <a href="https://docs.z.ai/guides/llm/glm-5.4">开发者文档</a> <br>Coding Plan 型号是 <code>glm-5.4</code>。Claude Code 的 1M 用法是 <code>glm-5.4[1m]</code>。这不代表公开模型 API 已开放。 <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
+<p class="model-release-note">也可用 <a href="https://mistral.ai/news/glm-5-4/">Mistral Cloud</a> 的托管 API。Claude Code 的 Coding Plan 可用 <code>glm-5.4[1m]</code>，用量与 Model API 分开。 <a href="https://zcode.z.ai/en/docs/qa">ZCode FAQ</a></p>
 
-<small>核查日期 · 2026-11-25 UTC · 2026-11-30 UTC · 官方文档，未实测 API</small>
+<small>核查日期 · 2026-12-11 UTC · 官方文档，未实测 API</small>
 
 </details>
 
@@ -1279,7 +1295,7 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 <details markdown="1">
 <summary>按任务找模型时要查什么？</summary>
 
-- **写代码或用工具**：先用自己的小题目比较 GPT-6.2 Sol、Astra 或 Gemini 4 Neon，确认模型支持需要的工具。
+- **写代码或用工具**：先用自己的小题目比较 GPT-6.2 Sol、GPT-6.3 Astra 或 Gemini 4 Neon，确认模型支持需要的工具。
 - **长文档、图片或视频**：先查 Gemini 4 Hydrogen 或 Kimi K3.1 Pro 支持哪些输入，再用自己的资料试一次。
 - **中文文字任务**：可以用同一道题比较 DeepSeek V4.1 Flash 和 GLM-5.3 的答案，再看价格、输出上限和可用性。
 - **在固定选项中分类或评分**：Jev 1.13（服务 Early access）返回 Choice、Score 或 Noul 的概率结果。置信度低时请人或另一个模型复查。执行高风险动作前，先请人批准。
@@ -1292,12 +1308,15 @@ Fable 5.2 与 Mythos 5.2 于 2026-11-09 发布。这是文档更新，不是实�
 **API 与决策模型选读**：完成一般请求后，再按任务需求比较。
 
 - **Ultrafast（加价低延迟服务层）**：让 Astra／Sol 6.2 等支持的模型更快响应。先查 [官方指南](https://developers.openai.com/api/docs/guides/ultrafast-mode)与当期费率。
+- **持续推理（Persistent Reasoning）** · 先把一个任务交给 Astra 分步做，做完一步就看结果，再决定下一步。这是 API 的实验功能，单次推理时限最长 24 小时。先读[官方指南](https://developers.openai.com/api/docs/guides/persistent-reasoning)，再决定工具权限、费用和何时停下来请人确认。
 <!-- decision-electives:start -->
 - **Decisions API（判断接口，正式可用）**：让 `gpt-6-luna` 从固定答案中分类、评分或估计概率。每次请求最多 400 个问题，不会自己执行工具。一般未命中缓存输入为 US$0.10／百万 token，不收输出 token 费。缓存、长上下文与区域加价另查[官方指南](https://developers.openai.com/api/docs/guides/decisions)；这不是一般文字生成的价格。
 - **Clef（可自架的决策模型）**：把文字、图片与固定选项交给它，取回各答案的概率，不用它写文章。Cloudflare 的 27B 权重采用 Apache-2.0；它不是 Jev 的型号，也不是聊天模型。[官方模型卡](https://huggingface.co/Cloudflare/clef)的实测环境使用 H200，不能据此保证一般笔记本可跑。这里只提供选读，未实测本机执行。
 
 两者的分数都不是行动许可。先用自己的案例检查错误，再由程序检查权限；不确定或高风险时交给人。
 <!-- decision-electives:end -->
+
+<small>Persistent Reasoning（持续推理）查核 · 2026-12-11 UTC</small>
 
 <small>GPT 选读核查 · 2026-10-15 UTC</small>
 
