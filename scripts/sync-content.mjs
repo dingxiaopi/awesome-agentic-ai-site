@@ -138,7 +138,7 @@ const firstParagraph = (content) => {
 };
 
 const computeOrder = (relativePath) => {
-  const match = relativePath.match(/(?:^|\/)(\d{2})[-_]/);
+  const match = relativePath.match(/(?:^|\/)(\d{2}(?:\.\d+)?)[-_]/);
   if (match) return Number(match[1]);
   const alpha = relativePath.match(/(?:^|\/)([Aa]\d+|stage\s*\d+)/i);
   if (alpha) return Number(alpha[1].replace(/[^\d]/g, '')) || undefined;
@@ -176,7 +176,11 @@ const FENCED_CODE_RE = /(^(```|~~~)[^\n]*\n[\s\S]*?^\2[^\n]*$)/m;
 const INLINE_TOKEN_RE = /`[^`\n]+`|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|(<a\s[^>]*?href=")([^"]+)(")/g;
 
 const rewriteLinks = (content, currentRelativeDir, language) => {
-  const rewriteSegment = (segment) => segment.replace(INLINE_TOKEN_RE, (full, alt, imgTarget, text, linkTarget, aBefore, aTarget, aAfter) => {
+  // CommonMark treats a heading immediately after an HTML block as raw text.
+  const rewriteSegment = (segment) => segment
+    .replace(/^(<\/(?:details|table)>(?:\r?\n<a id="[^"]+"><\/a>)?)\r?\n(?=#{1,6} )/gm, '$1\n\n')
+    .replace(/(<\/summary>)\r?\n(?=[^\s<])/g, '$1\n\n')
+    .replace(INLINE_TOKEN_RE, (full, alt, imgTarget, text, linkTarget, aBefore, aTarget, aAfter) => {
     if (imgTarget !== undefined) {
       if (/^(https?:|data:|#)/.test(imgTarget)) return full;
       const normalized = path.posix.normalize(path.posix.join(currentRelativeDir, imgTarget));
@@ -224,7 +228,15 @@ try {
   const repoCommit = commitStdout.trim();
   const syncedAt = new Date().toISOString();
 
+  const previous = new Map();
+  const changed = [];
   for (const section of sections) {
+    const dir = path.join(CONTENT_ROOT, section.key);
+    if (existsSync(dir)) {
+      for (const name of await fs.readdir(dir)) {
+        if (name.endsWith('.md')) previous.set(section.key + '/' + name, await fs.readFile(path.join(dir, name), 'utf8'));
+      }
+    }
     await emptyDir(path.join(CONTENT_ROOT, section.key));
   }
   await fs.mkdir(DATA_ROOT, { recursive: true });
@@ -274,7 +286,12 @@ try {
           '---',
           ''
         ].filter(Boolean).join('\n');
-        await fs.writeFile(path.join(targetDir, `${slug}.md`), `${frontmatter}\n${rewritten}`);
+        const generated = `${frontmatter}\n${rewritten}`;
+        const before = previous.get(`${section.key}/${slug}.md`);
+        if (generated !== before) {
+          changed.push({ path: buildLangPath(language, `/${section.key}/${baseSlug}/`), added: before === undefined });
+        }
+        await fs.writeFile(path.join(targetDir, `${slug}.md`), generated);
         counts[section.key] += 1;
       }
     };
@@ -294,6 +311,7 @@ try {
     repoCommit,
     syncedAt,
     defaultLanguage: DEFAULT_LANG,
+    changed,
     counts
   };
 

@@ -1,166 +1,277 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CollectionGrid from '../components/CollectionGrid.astro';
-import RouteTimeline from '../components/RouteTimeline.astro';
-import { getHomeData } from '../lib/content';
-import { createSectionLanguageLinks, getCollectionLabel, type SiteLang } from '../lib/i18n';
-
+import Lab from '../components/Lab.astro';
+import { getSearchData } from '../lib/content';
+import { buildLangPath, createSectionLanguageLinks, translator, type SiteLang } from '../lib/i18n';
 interface Props {
   lang?: SiteLang;
 }
-
 const { lang = 'zh-cn' } = Astro.props;
-const { stages, tracks, branches, resources, featuredStages, trackSteps, branchSteps } = await getHomeData(lang);
-const labels = {
-  'zh-cn': {
-    eyebrow: 'AI Agent 学习地图',
-    title: '系统学习 Agentic AI',
-    intro: '从基础概念到动手搭建 Agent，按阶段、目标和身份组织好的中文学习路线。不知道从哪开始，就从第一阶段读起。',
-    primaryCta: '从第一阶段开始',
-    secondaryCta: '查看路线图',
-    pathsTitle: '三种学习方式',
-    pathsDesc: '先按阶段打基础，再按目标或身份挑选适合自己的路线。',
-    stagePath: '按阶段学习',
-    stagePathDesc: '从基础概念到真实落地，一步步建立 Agentic AI 知识体系。',
-    trackPath: '按目标学习',
-    trackPathDesc: '围绕真实任务与应用结果，选择更贴近实践的路线。',
-    branchPath: '按身份学习',
-    branchPathDesc: '开发者、研究者、教师、知识工作者，各有对应内容。',
-    featuredTitle: '推荐起步',
-    featuredDesc: '先读这几篇，快速建立整体认知。',
-    allStages: '全部阶段',
-    trackTitle: '目标路线',
-    branchTitle: '人群路线'
-  },
-  'zh-tw': {
-    eyebrow: 'AI Agent 學習地圖',
-    title: '系統學習 Agentic AI',
-    intro: '從基礎概念到動手搭建 Agent，按階段、目標和身份整理好的中文學習路線。不知道從哪開始，就從第一階段讀起。',
-    primaryCta: '從第一階段開始',
-    secondaryCta: '查看路線圖',
-    pathsTitle: '三種學習方式',
-    pathsDesc: '先按階段打基礎，再依目標或身份挑選適合自己的路線。',
-    stagePath: '按階段學習',
-    stagePathDesc: '從基礎概念到真實落地，一步步建立 Agentic AI 知識體系。',
-    trackPath: '按目標學習',
-    trackPathDesc: '圍繞真實任務與應用結果，選擇更貼近實作的路線。',
-    branchPath: '按身份學習',
-    branchPathDesc: '開發者、研究者、教師、知識工作者，各有對應內容。',
-    featuredTitle: '推薦起步',
-    featuredDesc: '先讀這幾篇，快速建立整體認知。',
-    allStages: '全部階段',
-    trackTitle: '目標路線',
-    branchTitle: '族群路線'
-  },
-  en: {
-    eyebrow: 'AI Agent learning map',
-    title: 'Learn Agentic AI, step by step',
-    intro: 'From core concepts to building your own agents, organized by stage, goal, and role. Not sure where to start? Begin with Stage 0.',
-    primaryCta: 'Start with Stage 0',
-    secondaryCta: 'View roadmap',
-    pathsTitle: 'Three ways to learn',
-    pathsDesc: 'Build foundations by stage, then pick a route by goal or role.',
-    stagePath: 'Learn by stage',
-    stagePathDesc: 'Move from core concepts to real implementation step by step.',
-    trackPath: 'Learn by goal',
-    trackPathDesc: 'Routes shaped around practical outcomes and real tasks.',
-    branchPath: 'Learn by role',
-    branchPathDesc: 'Content for developers, researchers, teachers, and knowledge workers.',
-    featuredTitle: 'Start here',
-    featuredDesc: 'Read these first to build a solid mental model.',
-    allStages: 'All stages',
-    trackTitle: 'Goal-based paths',
-    branchTitle: 'Audience-based paths'
-  }
-}[lang];
-
-const currentPath = '/';
-const prefix = lang === 'zh-cn' ? '' : `/${lang}`;
-const stats = [
-  { value: stages.length, label: getCollectionLabel('stages', lang) },
-  { value: tracks.length, label: getCollectionLabel('tracks', lang) },
-  { value: branches.length, label: getCollectionLabel('branches', lang) },
-  { value: resources.length, label: getCollectionLabel('resources', lang) }
+const t = translator(lang);
+const path = (url: string) => buildLangPath(lang, url);
+const title = t('动手学会 Agentic AI', '動手學會 Agentic AI', 'Learn Agentic AI by doing');
+const lead = t(
+  '从第一次调用模型，到搭建能查论文、核对证据的 AI 助手。先试一道题，或按自己的目标选择路线。',
+  '從第一次呼叫模型，到打造能查論文、核對證據的 AI 助手。先試一道題，或按自己的目標選擇路線。',
+  'Go from your first model call to building a research assistant that checks its sources. Try a case or pick a learning path.',
+);
+const items = (await getSearchData(lang)).map(({ title, href }) => ({ title, href }));
+const goals = [
+  [
+    'all',
+    t('打好基础', '打好基礎', 'Start from scratch'),
+    t(
+      '从 Python 和 API 开始，逐步掌握提示词、工具调用与检索。',
+      '從 Python 和 API 開始，逐步掌握提示詞、工具使用與檢索。',
+      'Build up from Python and APIs to prompts, tools and retrieval.',
+    ),
+  ],
+  [
+    'build',
+    t('搭建第一个 Agent', '打造第一個 Agent', 'Build an agent'),
+    t(
+      '跟着论文摘要助手的七步实战，把每一章用到同一个项目里。',
+      '跟著論文摘要助手的七步實作，把每一章用到同一個專案裡。',
+      'Apply each lesson to one project, a paper summary bot.',
+    ),
+  ],
+  [
+    'work',
+    t('提高工作效率', '提升工作效率', 'Improve my workflow'),
+    t(
+      '从真实工作中选一个任务，学会用 CLI 助手反复完成它。',
+      '從真實工作中選一個任務，學會用 CLI 助手反覆完成它。',
+      'Turn a routine task into a repeatable CLI workflow.',
+    ),
+  ],
 ];
-const paths = [
-  { title: labels.stagePath, description: labels.stagePathDesc, href: `${prefix}/stages/`, meta: '01' },
-  { title: labels.trackPath, description: labels.trackPathDesc, href: `${prefix}/tracks/`, meta: '02' },
-  { title: labels.branchPath, description: labels.branchPathDesc, href: `${prefix}/branches/`, meta: '03' }
-];
-const firstStageHref = featuredStages[0]?.href ?? `${prefix}/stages/`;
 ---
+
 <BaseLayout
-  title="Awesome Agentic AI 学习站"
-  description="基于 awesome-agentic-ai-zh 构建的多语言 Agentic AI 学习地图。"
+  title={title + ' · Awesome Agentic AI'}
+  description={lead}
   lang={lang}
-  currentPath={currentPath}
-  languageLinks={createSectionLanguageLinks(currentPath)}
+  currentPath="/"
+  languageLinks={createSectionLanguageLinks('/')}
 >
-  <section class="home-hero">
-    <p class="eyebrow">{labels.eyebrow}</p>
-    <h1>{labels.title}</h1>
-    <p class="hero-lead">{labels.intro}</p>
-    <div class="button-row">
-      <a class="button primary" href={firstStageHref}>{labels.primaryCta} →</a>
-      <a class="button" href={`${prefix}/roadmap/`}>{labels.secondaryCta}</a>
+  <aside data-library hidden data-items={JSON.stringify(items)}>
+    <div class="library-head">
+      <h2>{t('继续学习', '繼續學習', 'Continue learning')}</h2>
+      <div class="muted small" data-stats>
+        <span>
+          {t('已学完', '已學完', 'Completed')} <b data-finished></b>
+        </span>
+        <span>
+          {t('清单已勾选', '清單已勾選', 'Checked tasks')} <b data-tasks></b>
+        </span>
+        <a href={path('/roadmap/')}>{t('查看进度', '查看進度', 'View progress')} →</a>
+      </div>
     </div>
-    <dl class="home-stats">
-      {stats.map((item) => (
-        <div>
-          <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
-        </div>
+    <a class="recent" hidden>
+      <strong></strong>
+      <span></span>
+    </a>
+    <div class="library-meta">
+      <details hidden>
+        <summary>
+          {t('我的收藏', '我的收藏', 'Saved lessons')} · <b></b>
+        </summary>
+        <div></div>
+      </details>
+      <span class="muted small">{t('仅保存在当前浏览器', '僅儲存在目前瀏覽器', 'Saved in this browser')}</span>
+    </div>
+  </aside>
+  <section class="practice-layout welcome">
+    <div>
+      <p class="eyebrow">{t('AI Agent 学习地图', 'AI Agent 學習地圖', 'AI agent learning map')}</p>
+      <h1>
+        {lang === 'en' ? (
+          <>
+            Build your first <span>AI agent</span>
+          </>
+        ) : (
+          <>
+            {t('动手学会', '動手學會', '')}&nbsp;<span>Agentic AI</span>
+          </>
+        )}
+      </h1>
+      <p class="hero-lead">{lead}</p>
+      <div class="button-row">
+        <a class="button primary" href={path('/roadmap/')}>
+          {t('选择学习路线', '選擇學習路線', 'Choose a path')} →
+        </a>
+        <a class="button" href={path('/walkthroughs/build-first-agent-in-7-steps/')}>
+          {t('七步实战', '七步實作', '7-step project')}
+        </a>
+      </div>
+    </div>
+    <Lab lang={lang} preview />
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <h2>{t('今天，你想做什么？', '今天，你想做什麼？', 'What do you want to do today?')}</h2>
+      <a class="section-link" href={path('/branches/')}>
+        {t('按身份探索', '依身分探索', 'Explore by role')} →
+      </a>
+    </div>
+    <div class="grid cols-3">
+      {goals.map(([key, name, description], i) => (
+        <a class="card goal" href={path('/roadmap/?goal=' + key)}>
+          <div class="eyebrow">
+            0{i + 1} <span>↗</span>
+          </div>
+          <h3>{name}</h3>
+          <p>{description}</p>
+        </a>
       ))}
-    </dl>
+    </div>
   </section>
-
   <section class="section">
     <div class="section-head">
-      <div>
-        <h2>{labels.pathsTitle}</h2>
-        <p>{labels.pathsDesc}</p>
-      </div>
+      <h2>{t('常用资料', '常用資料', 'Quick reference')}</h2>
+      <a class="section-link" href={path('/updates/')}>
+        {t('更新与核验', '更新與查核', 'Updates & reviews')} →
+      </a>
     </div>
-    <CollectionGrid items={paths} variant="feature" />
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <div>
-        <h2>{labels.featuredTitle}</h2>
-        <p>{labels.featuredDesc}</p>
-      </div>
-      <a class="section-link" href={`${prefix}/stages/`}>{labels.allStages} →</a>
+    <div class="pills">
+      {['glossary', 'cookbook', 'mcp-skills-catalog', 'setup-guide']
+        .map((slug) => items.find((i) => i.href === path('/resources/' + slug + '/')))
+        .map((item) => item && <a href={item.href}>{item.title}</a>)}
     </div>
-    <CollectionGrid items={featuredStages} variant="feature" />
-  </section>
-
-  <section class="section grid cols-2 home-routes">
-    <RouteTimeline title={labels.trackTitle} steps={trackSteps} />
-    <RouteTimeline title={labels.branchTitle} steps={branchSteps} />
   </section>
 </BaseLayout>
-
+<script>
+  import { reading, resume } from '../lib/study';
+  const library = document.querySelector<HTMLElement>('[data-library]')!;
+  const items: { href: string; title: string }[] = JSON.parse(library.dataset.items!);
+  function render() {
+    const records = items
+      .map((i) => ({ ...i, record: reading(i.href) }))
+      .sort((a, b) => (b.record.at || 0) - (a.record.at || 0));
+    const last = records.find((i) => i.record.at && !i.record.done);
+    const saved = records.filter((i) => i.record.saved);
+    const total = records.filter((i) => i.record.done).length;
+    library.hidden = !last && !saved.length && !total;
+    library.querySelector('[data-finished]')!.textContent = String(total);
+    library.querySelector('[data-tasks]')!.textContent = String(
+      records.reduce((sum, i) => sum + (i.record.checks?.length || 0), 0),
+    );
+    const recent = library.querySelector<HTMLAnchorElement>('.recent')!;
+    recent.hidden = !last;
+    if (last) {
+      recent.href = resume(last.href, last.record);
+      recent.querySelector('strong')!.textContent = last.title;
+      recent.querySelector('span')!.textContent = (last.record.percent || 0) + '% →';
+    }
+    library.querySelector('details')!.hidden = !saved.length;
+    library.querySelector('summary b')!.textContent = String(saved.length);
+    library.querySelector('details div')!.replaceChildren(
+      ...saved.map((i) => {
+        const a = document.createElement('a');
+        a.href = resume(i.href, i.record);
+        a.textContent = i.title;
+        return a;
+      }),
+    );
+  }
+  render();
+  window.addEventListener('pageshow', render);
+  window.addEventListener('storage', render);
+</script>
 <style>
-  .home-hero {
-    padding: 2.5rem 0 1rem;
-    max-width: 52rem;
+  .welcome h1 {
+    font-size: clamp(1.9rem, 3.1vw, 2.65rem);
   }
-  .home-hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
-  .home-stats {
+  .welcome h1 span {
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .welcome .eyebrow {
+    margin-bottom: 0.85rem;
+  }
+  .goal .eyebrow {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 2.75rem;
-    margin: 2.75rem 0 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    font: 500 0.94rem var(--font-mono);
+    margin-bottom: 0.8rem;
   }
-  .home-stats div { display: flex; flex-direction: column-reverse; }
-  .home-stats dt { color: var(--muted); font-size: 0.88rem; }
-  .home-stats dd { margin: 0; font-size: 1.75rem; font-weight: 650; line-height: 1.2; }
-  .home-routes { gap: 3rem; }
-  @media (max-width: 960px) {
-    .home-hero { padding-top: 1rem; }
-    .home-routes { gap: 1rem; }
+  .goal p {
+    color: var(--muted);
+    margin: 0.5rem 0 0;
+    font-size: 0.94rem;
+  }
+  aside {
+    margin-bottom: 2rem;
+    border: var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+  }
+  aside h2 {
+    font-size: 1.1rem;
+  }
+  .library-head,
+  .library-meta,
+  [data-stats] {
+    display: flex;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .library-meta {
+    margin-top: 0.65rem;
+  }
+  [data-stats] b {
+    color: var(--text);
+    font-weight: 550;
+  }
+  .library-meta span {
+    margin-left: auto;
+    font-size: 0.82rem;
+  }
+  .recent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    background: var(--brand-soft);
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-md);
+  }
+  .recent span {
+    white-space: nowrap;
+  }
+  details {
+    font-size: 0.88rem;
+  }
+  details :global(a) {
+    display: block;
+    padding: 0.5rem 0;
+  }
+  @media (max-width: 600px) {
+    aside {
+      padding: 0.85rem;
+      margin-bottom: 1.4rem;
+    }
+    .library-head {
+      gap: 0.45rem;
+    }
+    [data-stats] {
+      font-size: 0.84rem;
+      gap: 0.35rem 0.8rem;
+    }
+    .recent {
+      font-size: 0.9rem;
+      padding: 0.6rem 0.8rem;
+    }
+    .library-meta {
+      gap: 0.35rem;
+    }
+  }
+  @media (max-width: 480px) {
+    .welcome h1 {
+      font-size: clamp(1.6rem, 7.5vw, 1.9rem);
+    }
   }
 </style>

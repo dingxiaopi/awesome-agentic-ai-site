@@ -203,6 +203,7 @@ Do not infer student identity, ability, health, or special-education needs.
 
 <details markdown="1">
 <summary>⚙️ Expand: advanced automation and alternatives</summary>
+
 When processing many materials, emails, or forms, first split the workflow into: `select data → remove unnecessary information → AI draft → human check → approve → publish`. Every step must be stoppable.
 
 - Documents and slides: first read the folder boundaries and individual licenses in [anthropics/skills](https://github.com/anthropics/skills).
@@ -215,6 +216,7 @@ When processing many materials, emails, or forms, first split the workflow into:
 <a id="community-notes"></a>
 <details markdown="1">
 <summary>🤝 Expand: legal reminders, troubleshooting, and community contributions</summary>
+
 Laws and policies vary by region, age, institution, and tool contract. Whether FERPA, GDPR, Taiwan’s Personal Data Protection Act, or other rules apply should be determined by your school and qualified personnel; this page is not legal advice.
 
 <div align="center" markdown="1">

@@ -169,10 +169,12 @@ Read in order, answering one question for each:
 Next stop: design Skills／MCP with [Stage 5](/en/stages/05-claude-code-ecosystem/); build Eval, Observability, and production gates with [Stage 7](/en/stages/07-multi-agent-production/); compare CLI agents in the [CLI agent guide](/en/resources/cli-agents-guide/).
 
 <details markdown="1"><summary>⏱ Expand: time, environment, cost, and secret boundaries</summary>
+
 The first exercise takes about 20–40 minutes. Use a disposable repo or new branch, check `git status`, and do not let an agent overwrite work from a colleague or another tool. Keep API keys in environment variables or a secret store, not prompts, README files, or commits. Disable unnecessary network, external-directory, and shell access. Cost varies with Model, Provider, input, and retries. Sandbox limits the blast radius; protect external services, credentials, and human Approval separately.
 </details>
 <a id="workflows-to-master-by-frequency"></a><a id="3-concrete-workflow-recipes"></a>
 <details markdown="1"><summary>🧪 Expand: from daily changes to team workflows</summary>
+
 ### Daily development
 `plan → human Approval → small change → diff → test → review → commit`. Every step should be stoppable.
 ### PR review
@@ -184,6 +186,7 @@ Build baseline tests, then work by module. Each batch gets a checkpoint, Diff, a
 </details>
 <a id="common-pitfalls-anti-patterns"></a>
 <details markdown="1"><summary>🧯 Expand: common mistakes, alternatives, and rollback</summary>
+
 | Problem | Use this instead |
 |---|---|
 | An IDE screen makes you think the tool only works in an IDE | Separate core identity from every Surface |

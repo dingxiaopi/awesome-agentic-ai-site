@@ -121,6 +121,7 @@ fictional meeting note：“团队决定周五先发布说明页。小林会整�
 
 <a id="可以建的流程按使用频率"></a>
 <details markdown="1"><summary>🧪 展开：进阶办公流程与产品经理用法</summary>
+
 | 工作 | 安全的第一版 | 之后再自动化 |
 |---|---|---|
 | Email 分流 | 去标识测试信，只生成分类与回信草稿 | 管理员核准 inbox；寄出前保留 Approval Gate |
@@ -130,6 +131,7 @@ fictional meeting note：“团队决定周五先发布说明页。小林会整�
 | Knowledge Base | 先对少量文件做分类草稿 | 批量改标签前备份并抽查 |
 </details>
 <details markdown="1"><summary>🔐 展开：账号、数据、权限与费用检查</summary>
+
 - 询问组织是否核准工具、账号、地区和数据用途。
 - 只开放工作所需的最小权限；读写分开核准。
 - Secret 放 credential store 或环境变量，不贴进 prompt、文件或截图。
@@ -137,6 +139,7 @@ fictional meeting note：“团队决定周五先发布说明页。小林会整�
 - 查看方案、运行次数、模型与存储费用并设置预算提醒；不用时停止 workflow、撤销连接、删除测试数据。
 </details>
 <details markdown="1"><summary>🧯 展开：替代方案与排错</summary>
+
 - 找不到资料：先确认能否直接打开 Source，再查账号、日期、同步与管理员设置。
 - 重复建任务：检查 action 是否再次触发自身，加入唯一 ID 或去重条件。
 - AI 补猜 Owner／Due date：要求每行附 Source sentence，缺资料就填 Needs confirmation。

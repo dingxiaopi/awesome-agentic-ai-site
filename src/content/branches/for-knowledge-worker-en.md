@@ -121,6 +121,7 @@ Stars are this project’s teaching-fit ratings, not GitHub stars. Ask an admini
 
 <a id="workflows-you-can-build-by-frequency"></a>
 <details markdown="1"><summary>🧪 Expand: advanced office workflows and product-manager use</summary>
+
 | Work | Safe first version | Automate later |
 |---|---|---|
 | Email triage | De-identified test messages; draft classifications/replies | Admin-approved inbox; Approval Gate before sending |
@@ -130,6 +131,7 @@ Stars are this project’s teaching-fit ratings, not GitHub stars. Ask an admini
 | Knowledge Base | Classify a few documents | Back up and sample-check before batch retagging |
 </details>
 <details markdown="1"><summary>🔐 Expand: account, data, permission, and cost checks</summary>
+
 - Ask whether the organization approves the tool, account, region, and data use.
 - Grant minimum permissions; approve reading and writing separately.
 - Keep secrets in credential stores or environment variables, never prompts, documents, or screenshots.
@@ -137,6 +139,7 @@ Stars are this project’s teaching-fit ratings, not GitHub stars. Ask an admini
 - Check plans, runs, models, and storage; set budget alerts. When finished, stop workflows, revoke connections, and delete test data.
 </details>
 <details markdown="1"><summary>🧯 Expand: alternatives and troubleshooting</summary>
+
 - Missing data: confirm direct Source access, then account, dates, sync, and admin settings.
 - Duplicate tasks: check whether an action retriggers itself; add unique IDs or deduplication.
 - Invented Owner/Due date: require Source sentence and Needs confirmation.

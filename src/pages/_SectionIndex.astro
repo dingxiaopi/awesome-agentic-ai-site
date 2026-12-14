@@ -1,4 +1,5 @@
 ---
+import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollectionGrid from '../components/CollectionGrid.astro';
 import { getCollectionByLang } from '../lib/content';
@@ -65,29 +66,38 @@ const labels = {
   }
 }[lang];
 
-const items = entries.map((entry, index) => ({
+const featuredSlugs: Record<CollectionKey,string[]> = {
+  stages: ['00-foundations','01-llm-basics','03-tool-use-and-hello-agent'],
+  branches: [],
+  resources: ['setup-guide','glossary','cookbook'],
+  tracks: [],
+  walkthroughs: []
+};
+const picks = featuredSlugs[collection];
+const items = entries.map((entry) => ({
+  slug: entry.data.baseSlug,
   title: entry.data.title,
   href: buildEntryRoute(collection, entry),
   description: entry.data.description,
   meta: entry.data.order !== undefined ? `${entry.data.section} ${entry.data.order}` : undefined,
   detail: undefined,
-  category: index < 3 ? 'start' : 'explore',
+  category: picks.includes(entry.data.baseSlug) ? 'start' : 'explore',
   searchText: [entry.data.title, entry.data.description ?? '', entry.data.baseSlug, entry.data.section, entry.data.languageLabel].join(' ')
 }));
-const featuredItems = items.slice(0, Math.min(3, items.length));
-const firstEntry = items[0];
+const featuredItems = picks.flatMap(slug=>items.filter(i=>i.slug===slug));
+const firstEntry = collection === 'branches' ? undefined : featuredItems[0] || items[0];
 const currentPath = `/${collection}/`;
 ---
 <BaseLayout
-  title={`${title} · Awesome Agentic AI 学习站`}
+  title={`${title} · Awesome Agentic AI`}
   description={description}
   lang={lang}
   currentPath={currentPath}
   languageLinks={createSectionLanguageLinks(currentPath)}
 >
   <section class="page-head">
-    <p class="eyebrow">{labels.total(entries.length)}</p>
-    <h1>{title}</h1>
+    <Breadcrumb lang={lang} section={title} />
+    <h1>{title} <span>{labels.total(entries.length)}</span></h1>
     <p class="hero-lead">{description}</p>
     {firstEntry && (
       <div class="button-row">
@@ -97,7 +107,7 @@ const currentPath = `/${collection}/`;
   </section>
 
   {featuredItems.length > 0 && (
-    <section class="section">
+    <section class="section" data-featured>
       <div class="section-head">
         <div>
           <h2>{labels.recommended}</h2>
@@ -108,7 +118,7 @@ const currentPath = `/${collection}/`;
     </section>
   )}
 
-  <section class="section section-search-panel">
+  {items.length>1 && <section class="section section-search-panel">
     <div class="section-head" style="margin-bottom: 1rem; align-items: center;">
       <div>
         <h2>{labels.searchTitle}</h2>
@@ -116,14 +126,14 @@ const currentPath = `/${collection}/`;
       <div class="small muted"><span data-results-count>{entries.length}</span> {labels.results}</div>
     </div>
     <div class="section-search-controls">
-      <input data-search-input class="section-search-input" type="search" placeholder={labels.searchPlaceholder} />
-      <div class="section-filter-row" role="tablist" aria-label={labels.searchTitle}>
-        <button type="button" class="section-filter-chip is-active" data-filter="all">{labels.filterAll}</button>
-        <button type="button" class="section-filter-chip" data-filter="start">{labels.filterStart}</button>
-        <button type="button" class="section-filter-chip" data-filter="explore">{labels.filterRest}</button>
-      </div>
+      <input data-search-input class="section-search-input" type="search" aria-label={labels.searchPlaceholder} placeholder={labels.searchPlaceholder} />
+      {picks.length>0 && <div class="pills" role="group" aria-label={labels.searchTitle}>
+        <button type="button" aria-pressed="true" data-filter="all">{labels.filterAll}</button>
+        <button type="button" aria-pressed="false" data-filter="start">{labels.filterStart}</button>
+        <button type="button" aria-pressed="false" data-filter="explore">{labels.filterRest}</button>
+      </div>}
     </div>
-  </section>
+  </section>}
 
   <section class="section results" data-search-scope>
     <CollectionGrid items={items} />
@@ -135,7 +145,8 @@ const currentPath = `/${collection}/`;
 </BaseLayout>
 
 <style>
-  .page-head { max-width: 46rem; padding: 1rem 0 0.5rem; }
+  .page-head { max-width:46rem; }
+  h1 span {color:var(--muted);font-size:.5em;font-weight:450;letter-spacing:0;margin-left:.25rem}
   .results { margin-top: 1.5rem; }
   .section-search-controls { display: grid; gap: 0.75rem; }
   .section-search-input {
@@ -151,20 +162,6 @@ const currentPath = `/${collection}/`;
   }
   .section-search-input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
   .section-search-input::placeholder { color: var(--muted); }
-  .section-filter-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .section-filter-chip {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    font: inherit;
-    font-size: 0.86rem;
-    cursor: pointer;
-    transition: 140ms ease;
-  }
-  .section-filter-chip:hover { color: var(--text); border-color: var(--line-strong); }
-  .section-filter-chip.is-active { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
   .search-empty {
     margin-top: 1rem;
     padding: 1.2rem 1.25rem;
@@ -177,13 +174,16 @@ const currentPath = `/${collection}/`;
   const scope = document.querySelector('[data-search-scope]');
   const input = document.querySelector('[data-search-input]');
   const countEl = document.querySelector('[data-results-count]');
-  const emptyState = document.querySelector('[data-empty-state]');
+  const emptyState = document.querySelector<HTMLElement>('[data-empty-state]');
   const chips = Array.from(document.querySelectorAll('[data-filter]'));
   const cards = scope ? Array.from(scope.querySelectorAll('.collection-card')) : [];
   let activeFilter = 'all';
 
   const applyFilters = () => {
     const term = (input instanceof HTMLInputElement ? input.value : '').trim().toLowerCase();
+    const featured = document.querySelector<HTMLElement>('[data-featured]');
+    if (featured) featured.hidden = !!term || activeFilter !== 'all';
+    chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.getAttribute('data-filter') === activeFilter)));
     let visible = 0;
     cards.forEach((card) => {
       const search = (card.getAttribute('data-search') || '').toLowerCase();
@@ -201,7 +201,6 @@ const currentPath = `/${collection}/`;
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
       activeFilter = chip.getAttribute('data-filter') || 'all';
-      chips.forEach((el) => el.classList.toggle('is-active', el === chip));
       applyFilters();
     });
   });

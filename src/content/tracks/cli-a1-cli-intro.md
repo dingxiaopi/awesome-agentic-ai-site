@@ -179,6 +179,7 @@ A1 只教你安全開始，不在兩個頁面重複維護同一份易變資料�
 <tr><td><a href="https://github.com/ollama/ollama">ollama</a></td><td align="center" valign="middle">⭐⭐⭐⭐⭐</td><td>想在自己電腦跑模型的人</td><td>它是 local runtime，仍要搭配 agent</td></tr>
 </tbody>
 </table>
+
 ## ✅ 進 A2 前的自我檢查
 
 - [ ] 我能用自己的話分清五種身分，知道 OpenRouter 不是 LLM、Ollama 不是 coding agent。

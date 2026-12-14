@@ -35,7 +35,7 @@ jobs:
           REPO_REF: ${{ vars.CONTENT_REPO_REF || 'main' }}
 
       - name: Validate generated site build
-        run: npm run build
+        run: npm run build && npm run check:site
 
       - name: Commit synced content
         uses: stefanzweifel/git-auto-commit-action@v5

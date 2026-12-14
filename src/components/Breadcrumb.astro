@@ -1,0 +1,49 @@
+---
+import { buildLangPath, translator, type SiteLang } from '../lib/i18n';
+
+interface Props {
+  lang: SiteLang;
+  section: string;
+  href?: string;
+  current?: string;
+}
+const { lang, section, href, current } = Astro.props;
+const t = translator(lang);
+---
+
+<nav class="breadcrumb" aria-label={t('当前位置', '目前位置', 'Breadcrumb')}>
+  <a href={buildLangPath(lang, '/')}>{t('首页', '首頁', 'Home')}</a>
+  <span aria-hidden="true">/</span>
+  {href ? <a href={href}>{section}</a> : <span>{section}</span>}
+  {current && (
+    <>
+      <span aria-hidden="true">/</span>
+      <span>{current}</span>
+    </>
+  )}
+</nav>
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 0.85rem;
+    color: var(--muted);
+  }
+  a {
+    color: inherit;
+  }
+  a:hover,
+  .breadcrumb :last-child {
+    color: var(--brand);
+  }
+  .breadcrumb :last-child {
+    font-weight: 550;
+  }
+  [aria-hidden] {
+    color: var(--line-strong);
+  }
+</style>

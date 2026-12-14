@@ -121,10 +121,12 @@ Gemini Notebook 是 Google 于 2026-07-16 为 NotebookLM 使用的现行名称�
 下一站：想做文献 RAG，走 [Stage 6](/stages/06-memory-rag/)；想让多个 agent 分工，走 [Stage 7](/stages/07-multi-agent-production/)；想连接外部工具，看 [MCP／Skills catalog](/resources/mcp-skills-catalog/)。
 
 <details markdown="1"><summary>⏱ 展开：时间、账号、费用与数据安全</summary>
+
 第一个练习约需 20–40 分钟。私人数据先停下确认 IRB、机构政策、合约、数据拥有者同意与工具条款。[Gemini Notebook 隐私说明](https://support.google.com/gemininotebook/answer/17004255)称，一般内容不会直接用于训练基础模型，除非用户选择提供 feedback；feedback 可能连同内容交由人员查看。这不等于研究资料自动获准上传。付费功能、配额与机构账号规则会变化，开始前查看官方页面，不保存容易过期的固定价格。
 </details>
 <a id="研究流程-marketplace"></a><a id="multi-llm-研究组合本-repo-维护者的研究-setup"></a><a id="multi-agent-for-research"></a><a id="必练流程按使用频率"></a>
 <details markdown="1"><summary>🧪 展开：把单篇练习变成可重跑研究流程</summary>
+
 ### 文献 inbox
 保存 DOI、URL、作者、年份与取得日期；让工具生成摘要但把每个 claim 连回原文；由人工决定“阅读、排除、待确认”并记录理由。
 ### 跨 paper synthesis
@@ -135,6 +137,7 @@ Gemini Notebook 是 Google 于 2026-07-16 为 NotebookLM 使用的现行名称�
 逐一核对 claim、citation、表格、图、代码与期刊规范；作者仍须最后判断并按期刊政策披露 AI 使用。
 </details>
 <details markdown="1"><summary>🧯 展开：常见错误、替代方案与排错</summary>
+
 | 问题 | 先怎么做 |
 |---|---|
 | citation 不支持答案 | 标为未支持，缩小问题，不要硬补相关引用 |

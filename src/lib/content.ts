@@ -33,44 +33,12 @@ export function splitEntryTitle(title: string) {
   if (/[\u4e00-\u9fff]/.test(name)) {
     name = name.split('：')[0].replace(/\s*（[^（）]*[A-Za-z][^（）]*）\s*$/, '') || name;
   }
-  return { index: match?.[1], name };
+  return { index: match?.[1], name: name.replace(/\s*⭐+$/u, '') };
 }
 
 export async function getCollectionByLang(collection: CollectionKey, lang: SiteLang) {
   const entries = await getCollection(collection);
   return filterEntriesByLang(entries as CollectionEntry<CollectionKey>[], lang);
-}
-
-export async function getHomeData(lang: SiteLang) {
-  const [stages, tracks, branches, resources] = await Promise.all([
-    getCollectionByLang('stages', lang),
-    getCollectionByLang('tracks', lang),
-    getCollectionByLang('branches', lang),
-    getCollectionByLang('resources', lang)
-  ]);
-
-  return {
-    stages,
-    tracks,
-    branches,
-    resources,
-    featuredStages: stages.slice(0, 6).map((entry) => ({
-      title: entry.data.title,
-      href: buildEntryRoute('stages', entry),
-      description: summarize(entry.data.description) ?? `Stage ${entry.data.order ?? '-'} 的核心学习内容与建议路径。`,
-      meta: `Stage ${entry.data.order ?? '-'}`
-    })),
-    trackSteps: tracks.slice(0, 3).map((entry) => ({
-      title: entry.data.title,
-      href: buildEntryRoute('tracks', entry),
-      subtitle: summarize(entry.data.description, 72)
-    })),
-    branchSteps: branches.slice(0, 5).map((entry) => ({
-      title: entry.data.title,
-      href: buildEntryRoute('branches', entry),
-      subtitle: summarize(entry.data.description, 72)
-    }))
-  };
 }
 
 export async function getEntryForLang(collection: CollectionKey, lang: SiteLang, baseSlug: string) {
@@ -109,22 +77,12 @@ export async function getSearchData(lang: SiteLang) {
       description: summarize(entry.data.description, 120) ?? '',
       collection,
       collectionLabel: getCollectionLabel(collection, lang),
-      section: entry.data.section,
-      language: entry.data.language,
-      languageLabel: entry.data.languageLabel,
-      meta: entry.data.order !== undefined
-        ? `${getCollectionLabel(collection, lang)} · ${entry.data.section} ${entry.data.order}`
-        : `${getCollectionLabel(collection, lang)} · ${entry.data.section}`,
-      searchText: [
-        entry.data.title,
-        entry.data.description ?? '',
-        entry.data.baseSlug,
-        entry.data.section,
-        entry.data.languageLabel,
-        getCollectionLabel(collection, lang)
-      ].join(' ')
+      entry
     }))
   );
 }
 
-export { stripMarkdown, summarize };
+export function reviewInfo(body = '') {
+  const match = body.match(/<!-- freshness:[^>]*verified_on=(\d{4}-\d{2}-\d{2})[^>]*max_age_days=(\d+)/);
+  return match ? { date: match[1], days: Number(match[2]) } : null;
+}

@@ -25,8 +25,7 @@
 
 ```bash
 cd awesome-agentic-ai-site
-npm install
-npm run sync:content
+npm ci
 npm run dev
 ```
 
@@ -55,7 +54,7 @@ REPO_URL=https://github.com/<yourname>/awesome-agentic-ai-zh.git npm run sync:co
 
 工作流文件：[`.github/workflows/sync-content.yml`](./.github/workflows/sync-content.yml)
 
-流程：每 12 小时（也可手动触发）拉取上游内容 → 生成站内 Markdown → `astro build` 校验 → 有变化才提交 → push 触发 Vercel 部署。
+流程：每 12 小时（也可手动触发）拉取上游内容 → 生成站内 Markdown → 构建并校验站内链接、锚点和索引 → 有变化才提交 → push 触发 Vercel 部署。
 
 上游的提交经常只改动网站用不到的文件，这种情况脚本会保留原有的 `src/data/sync-manifest.json`，不产生提交，也不触发部署。
 
@@ -63,10 +62,24 @@ REPO_URL=https://github.com/<yourname>/awesome-agentic-ai-zh.git npm run sync:co
 - `CONTENT_REPO_URL`：内容仓库地址，默认 `https://github.com/WenyuChiou/awesome-agentic-ai-zh.git`
 - `CONTENT_REPO_REF`：分支名，默认 `main`
 
-## 下一步建议
 
-- 把首页换成品牌化设计
-- 给资源页增加筛选/标签
-- 接入站内搜索（Pagefind / Algolia）
-- 增加 SEO（sitemap、OG、canonical）
-- 为 Roadmap 增加图形化视图
+## 学习功能
+
+- 首页提供论文摘要助手模拟练习、最近阅读、收藏和学习统计。`/lab/` 可反复尝试三个测试用例，题目和反馈来自 `src/lib/lab.ts`，不调用模型。
+- `/roadmap/` 提供系统、项目、CLI 三条路线，可叠加身份指南。项目节点链接至七步实战的对应小节。
+- 文章支持清单勾选、收藏、完成标记、术语解释与复习提示词。提示词仅在本机整理，由读者自行选择是否复制给外部助手。
+- 学习记录使用当前站点的 localStorage。阅读与路线按语言分别保存，实验室进度跨语言共用。清除站点数据会删除记录。
+- `Ctrl/⌘ K` 打开全文搜索。构建时从渲染后的 HTML 生成三份索引，搜索页只加载当前语言。修改搜索索引逻辑见 `src/pages/[lang].json.ts`。
+- `/updates/` 显示章节核验日期和最近一次同步新增或修改的文章。明确提供 `verified_on` 和 `max_age_days` 的章节才参与提醒，提前 14 天显示即将复核。同步变化列表从启用新同步脚本后的首次内容变更开始记录。
+
+## 校验
+
+仓库已包含同步内容，开发和构建无需重新同步。手动运行 `npm run sync:content` 会重新生成 `src/content`，持久的导入修正应写在 `scripts/sync-content.mjs` 中。
+
+使用 Node.js 22.6+ 运行构建和站内检查。
+
+```bash
+npm run build
+npm run check:site
+npm run preview
+```

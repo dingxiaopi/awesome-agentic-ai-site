@@ -204,6 +204,7 @@ AI 可以草拟家长信、会议摘要与常见问题。寄出前删除不必�
 
 <details markdown="1">
 <summary>⚙️ 展开：进阶自动化与替代方案</summary>
+
 大量处理教材、Email 或表单时，先把流程切成：`选择数据 → 移除不必要信息 → AI 草拟 → 人工检查 → 批准 → 发布`。每一步都要能停下。
 
 - 文件与投影片：先看 [anthropics/skills](https://github.com/anthropics/skills) 的文件夹边界和个别授权。
@@ -215,6 +216,7 @@ AI 可以草拟家长信、会议摘要与常见问题。寄出前删除不必�
 <a id="社群备注"></a>
 <details markdown="1">
 <summary>🤝 展开：法规提示、排错与社群贡献</summary>
+
 法规与政策依地区、年龄、机构和工具合约不同。FERPA、GDPR、台湾《个人资料保护法》或其他规则是否适用，应由校方与合格人员判断；本页不是法律意见。
 
 <div align="center" markdown="1">

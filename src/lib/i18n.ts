@@ -101,3 +101,7 @@ export function createSectionLanguageLinks(path: string) {
     href: buildLangPath(lang, path)
   }));
 }
+
+export function translator(lang: SiteLang) {
+  return (cn: string, tw: string, en: string) => lang === 'en' ? en : lang === 'zh-tw' ? tw : cn;
+}

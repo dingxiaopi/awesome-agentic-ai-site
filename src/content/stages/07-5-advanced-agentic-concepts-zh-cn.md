@@ -8,6 +8,7 @@ sourceRepo: "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
 language: "zh-cn"
 languageLabel: "简体中文"
 baseSlug: "07-5-advanced-agentic-concepts"
+order: 7.5
 ---
 # Stage 7.5 — 进阶 Agentic 选择：有证据才增加复杂度
 

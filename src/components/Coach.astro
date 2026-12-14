@@ -1,0 +1,100 @@
+---
+import { translator, type SiteLang } from '../lib/i18n';
+interface Props {
+  lang: SiteLang;
+  title: string;
+  headings: { slug: string; text: string }[];
+}
+const { lang, title, headings } = Astro.props;
+const t = translator(lang);
+const prompt = t(
+  '请做我的学习教练。根据下面的学习材料，出一道需要实际判断的情境题。先等我作答，再结合原文解释对错，并给我一道针对薄弱点的练习。材料不足时请说明。',
+  '請做我的學習教練。根據下面的學習材料，出一道需要實際判斷的情境題。先等我作答，再結合原文解釋對錯，並給我一道針對弱點的練習。材料不足時請說明。',
+  'Coach me using the excerpt below. Ask one applied question, wait for my answer, then use the text to explain my mistakes and give me one targeted exercise. Flag missing evidence.',
+);
+---
+
+{headings.length > 0 && (
+  <details class="coach" data-prompt={prompt} data-name={title}>
+    <summary>{t('用 AI 复习这一章', '用 AI 複習這一章', 'Review with an AI tutor')}</summary>
+    <div>
+      <p>
+        {t(
+          '选择一节，复制复习提示词到你使用的 AI 助手。这里只在本机整理文本。',
+          '選一節，複製複習提示詞到你使用的 AI 助手。這裡只在本機整理文字。',
+          'Choose a section and paste the review prompt into your AI assistant. Text is prepared locally.',
+        )}
+      </p>
+      <select aria-label={t('复习章节', '複習章節', 'Section to review')}>
+        {headings.map((h) => (
+          <option value={h.slug}>{h.text}</option>
+        ))}
+      </select>
+      <textarea rows="5" aria-label={t('复习提示词', '複習提示詞', 'Review prompt')}></textarea>
+      <button
+        class="button"
+        data-success={t('已复制', '已複製', 'Copied')}
+        data-manual={t('请手动复制选中文本', '請手動複製選取文字', 'Copy the selected text manually')}
+      >
+        {t('复制提示词', '複製提示詞', 'Copy prompt')}
+      </button>
+    </div>
+  </details>
+)}
+<style>
+  .coach div {
+    padding-bottom: 1rem;
+  }
+  .coach :is(select, textarea) {
+    display: block;
+    max-width: 100%;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 0.6rem;
+    font: inherit;
+    margin-bottom: 0.75rem;
+  }
+  .coach textarea {
+    width: 100%;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+</style>
+<script>
+  const coach = document.querySelector<HTMLDetailsElement>('.coach');
+  if (coach) {
+    const select = coach.querySelector('select')!;
+    const area = coach.querySelector('textarea')!;
+    const copy = coach.querySelector('button')!;
+    const original = copy.textContent;
+    function prepare() {
+      const heading = document.getElementById(select.value);
+      const lines = [coach!.dataset.prompt, coach!.dataset.name, select.selectedOptions[0].textContent];
+      for (let node = heading?.nextElementSibling; node && node.tagName !== 'H2'; node = node.nextElementSibling) {
+        const clean = node.cloneNode(true) as Element;
+        clean
+          .querySelectorAll('.code-bar,.heading-anchor')
+          .forEach((el) => el.remove());
+        lines.push(clean.textContent?.trim());
+      }
+      area.value = lines.join('\n\n').slice(0, 3000);
+      copy.textContent = original;
+    }
+    coach.ontoggle = () => {
+      if (coach.open && !area.value) prepare();
+    };
+    select.onchange = prepare;
+    area.oninput = () => (copy.textContent = original);
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(area.value);
+        copy.textContent = copy.dataset.success!;
+      } catch {
+        area.select();
+        copy.textContent = copy.dataset.manual!;
+      }
+    };
+  }
+</script>

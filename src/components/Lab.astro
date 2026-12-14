@@ -1,0 +1,293 @@
+---
+import { translator, buildLangPath, type SiteLang } from '../lib/i18n';
+import { challenges } from '../lib/lab';
+interface Props {
+  lang: SiteLang;
+  preview?: boolean;
+}
+const { lang, preview = false } = Astro.props;
+const t = translator(lang);
+const cases = challenges(lang);
+const path = (url: string) => buildLangPath(lang, url);
+---
+
+<section class="lab surface" data-lab data-preview={String(preview)} data-path={path('/lab/')}>
+  <header>
+    <span>
+      <i></i>
+      {t('论文摘要助手', '論文摘要助手', 'Paper summary bot')}
+    </span>
+    <small>{t('模拟运行', '模擬執行', 'Simulation')}</small>
+  </header>
+  <div class="work">
+    {!preview && (
+      <div class="tabs pills">
+        {cases.map((c, i) => (
+          <button aria-pressed={!i} data-tab={i}>
+            {'0' + (i + 1)} {c.name}
+          </button>
+        ))}
+      </div>
+    )}
+    {cases.map((c, i) => (
+      <div class="case" hidden={i !== 0} data-answer={c.correct}>
+        <dl>
+          {[
+            [t('用户任务', '使用者任務', 'Task'), c.goal],
+            [t('工具返回', '工具回傳', 'Tool'), c.trace],
+            [t('助手草稿', '助手草稿', 'Draft'), c.draft],
+          ].map(([key, value]) => (
+            <div>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3>
+          {t('下一步，你会让 Agent 怎么做？', '下一步，你會讓 Agent 怎麼做？', 'What should the agent do next?')}
+        </h3>
+        <div class="answers pills">
+          {c.choices.map((text, j) => (
+            <button data-feedback={c.feedback[j]} aria-pressed="false">
+              {text}
+            </button>
+          ))}
+        </div>
+        <p
+          hidden
+          aria-live="polite"
+          data-response
+          data-pass={t('通过', '通過', 'Passed')}
+          data-try={t('再想想', '再想想', 'Try again')}
+        ></p>
+        {!preview && (
+          <a class="topic" href={path('/stages/' + c.stage + '/')}>
+            {c.lesson} ↗
+          </a>
+        )}
+      </div>
+    ))}
+    <footer>
+      <span class="small muted">
+        {t('已通过', '已通過', 'Passed')} <b data-score>0</b> / {cases.length}
+      </span>
+      {preview ? (
+        <a data-open href={path('/lab/')}>
+          {t('进入实验室', '進入實驗室', 'Open lab')} →
+        </a>
+      ) : (
+        <button class="button primary" hidden data-next>
+          {t('下一题', '下一題', 'Next case')} →
+        </button>
+      )}
+      <a data-project hidden href={path('/walkthroughs/build-first-agent-in-7-steps/')}>
+        {t('动手搭建助手', '動手打造助手', 'Build the bot')} →
+      </a>
+    </footer>
+    <span data-storage-error hidden>
+      {t('无法保存进度', '無法儲存進度', 'Cannot save progress')}
+    </span>
+  </div>
+</section>
+<style>
+  .lab {
+    min-width: 0;
+    overflow: hidden;
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  header {
+    padding: 0.9rem 1.35rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  header i {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 10%, transparent);
+    margin-right: 0.8rem;
+  }
+  small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .work {
+    padding: 1.25rem 1.35rem;
+  }
+  .tabs {
+    margin-bottom: 1.4rem;
+  }
+  .answers button {
+    background: var(--surface);
+    border-color: var(--line-strong);
+  }
+  dl {
+    margin: 0 0 1.3rem;
+    font-size: 0.94rem;
+  }
+  dl div {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.4rem;
+    line-height: 1.65;
+    padding-left: 1.25rem;
+  }
+  dl div + div {
+    padding-top: 1rem;
+  }
+  dl div::before,
+  dl div::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    bottom: 0;
+    top: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  dl div:first-child::before {
+    top: 0.8rem;
+  }
+  dl div:last-child::before {
+    bottom: auto;
+    height: 1.8rem;
+  }
+  dl div::after {
+    left: 0;
+    top: 1.52rem;
+    border-radius: 50%;
+    background: var(--surface);
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--brand);
+  }
+  dl div:first-child::after {
+    top: 0.52rem;
+  }
+  dl div:last-child::after {
+    background: var(--brand);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1rem;
+    margin-bottom: 0.85rem;
+  }
+  p {
+    font-size: 0.94rem;
+    margin: 1rem 0 0;
+    color: var(--warning);
+  }
+  p.ok {
+    color: var(--success);
+  }
+  .topic {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    margin-top: 1.25rem;
+    font-size: 0.93rem;
+  }
+  @media (max-width: 600px) {
+    header,
+    .work {
+      padding: 1rem;
+    }
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .pills button {
+      padding: 0.55rem 0.65rem;
+    }
+    .tabs.pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .tabs.pills button {
+      padding: 0.5rem 0.2rem;
+      font-size: 0.82rem;
+      text-wrap: balance;
+    }
+  }
+</style>
+<script>
+  import { read, store } from '../lib/study';
+  import { labKey } from '../lib/lab';
+  const lab = document.querySelector<HTMLElement>('[data-lab]')!;
+  const panels = Array.from(lab.querySelectorAll<HTMLElement>('.case'));
+  const tabs = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+  const next = lab.querySelector<HTMLButtonElement>('[data-next]');
+  const open = lab.querySelector<HTMLAnchorElement>('[data-open]');
+  const project = lab.querySelector<HTMLElement>('[data-project]')!;
+  let answers = read<number[]>(labKey, []);
+  const passed = (i: number) => answers[i] === Number(panels[i].dataset.answer);
+  const pending = () => panels.findIndex((_, i) => !passed(i));
+  const requested = Number(new URLSearchParams(location.search).get('case')) - 1;
+  let current = panels[requested] && !open ? requested : Math.max(0, pending());
+  function draw() {
+    const done = pending() === -1;
+    panels.forEach((panel, i) => {
+      panel.hidden = current !== i;
+      tabs[i]?.setAttribute('aria-pressed', String(current === i));
+      const options = Array.from(panel.querySelectorAll('button'));
+      options.forEach((b, j) => b.setAttribute('aria-pressed', String(answers[i] === j)));
+      const response = panel.querySelector('p')!;
+      const answer = options[answers[i]];
+      response.hidden = !answer;
+      if (answer) {
+        response.classList.toggle('ok', passed(i));
+        response.textContent =
+          (passed(i) ? response.dataset.pass : response.dataset.try) + ' · ' + answer.dataset.feedback;
+      }
+    });
+    lab.querySelector('[data-score]')!.textContent = String(panels.filter((_, i) => passed(i)).length);
+    project.hidden = !done;
+    if (next) next.hidden = done || !passed(current);
+    if (open) open.href = lab.dataset.path + '?case=' + ((passed(current) && !done ? pending() : current) + 1);
+  }
+  function choose(i: number) {
+    current = i;
+    history.replaceState(null, '', '?case=' + (i + 1));
+    draw();
+    tabs[i].focus();
+  }
+  tabs.forEach((tab, i) => (tab.onclick = () => choose(i)));
+  if (next) next.onclick = () => choose(pending());
+  panels.forEach((panel, i) =>
+    panel.querySelectorAll('button').forEach(
+      (b, j) =>
+        (b.onclick = () => {
+          answers[i] = j;
+          store(labKey, answers);
+          draw();
+        }),
+    ),
+  );
+  window.addEventListener('pageshow', () => {
+    answers = read<number[]>(labKey, []);
+    draw();
+  });
+  draw();
+</script>

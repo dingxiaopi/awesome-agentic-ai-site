@@ -1,7 +1,7 @@
 ---
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import manifest from '../data/sync-manifest.json';
-import { LANG_CONFIG, buildLangPath, createSectionLanguageLinks, type SiteLang } from '../lib/i18n';
+import { LANG_CONFIG, translator, buildLangPath, createSectionLanguageLinks, type SiteLang } from '../lib/i18n';
 
 interface Props {
   title?: string;
@@ -13,7 +13,7 @@ interface Props {
   noindex?: boolean;
 }
 const SITE_URL = 'https://awesome-agentic-ai-site.vercel.app';
-const DEFAULT_SOCIAL_IMAGE = '/favicon.svg';
+const DEFAULT_SOCIAL_IMAGE = '/social.png';
 const {
   title = 'Awesome Agentic AI 学习站',
   description = '基于 awesome-agentic-ai-zh 构建的 Astro 学习地图网站。',
@@ -33,14 +33,16 @@ const alternateLinks = languageLinks.map((link) => ({
 }));
 const xDefaultHref = new URL(buildLangPath('zh-cn', currentPath), SITE_URL).toString();
 
+const t = translator(lang);
 const navLabels = {
   'zh-cn': { roadmap: '路线图', stages: '学习阶段', tracks: '目标路线', branches: '人群路线', resources: '资源', search: '搜索', site: '学习站', footer: '把 awesome-agentic-ai-zh 整理成可以照着走的多语言学习网站。', synced: '内容更新于', updates: '同步记录', siteRepo: '网站仓库', contentRepo: '内容仓库' },
   'zh-tw': { roadmap: '路線圖', stages: '學習階段', tracks: '目標路線', branches: '族群路線', resources: '資源', search: '搜尋', site: '學習站', footer: '把 awesome-agentic-ai-zh 整理成可以照著走的多語言學習網站。', synced: '內容更新於', updates: '同步紀錄', siteRepo: '網站倉庫', contentRepo: '內容倉庫' },
   en: { roadmap: 'Roadmap', stages: 'Stages', tracks: 'Tracks', branches: 'Audiences', resources: 'Resources', search: 'Search', site: 'Learning Hub', footer: 'A multilingual learning site built from awesome-agentic-ai-zh.', synced: 'Content updated', updates: 'Sync log', siteRepo: 'Site repo', contentRepo: 'Content repo' }
 }[lang];
 
-const navItems = (['roadmap', 'stages', 'tracks', 'branches', 'resources', 'search'] as const)
-  .map((key) => ({ label: navLabels[key], path: `/${key}/`, href: buildLangPath(lang, `/${key}/`) }));
+const extra = { lab:t('实验室','實驗室','Lab'), walkthroughs:t('实战','實作','Projects') };
+const navItems = (['roadmap','lab','walkthroughs','stages','tracks','branches','resources','search'] as const)
+  .map((key) => ({ label: {...navLabels,...extra}[key], path: `/${key}/`, href: buildLangPath(lang, `/${key}/`) }));
 const isActive = (path: string) => currentPath === path || currentPath.startsWith(path);
 const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manifest.syncedAt).toLocaleDateString(LANG_CONFIG[lang].htmlLang);
 ---
@@ -56,7 +58,7 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     {alternateLinks.map((link) => <link rel="alternate" hreflang={link.htmlLang} href={link.absoluteHref} />)}
     <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Awesome Agentic AI 学习站" />
+    <meta property="og:site_name" content={`Awesome Agentic AI ${navLabels.site}`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -73,21 +75,42 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href={buildLangPath(lang, '/')}>
-          <span class="brand-mark" aria-hidden="true">A</span>
+          <img class="brand-mark" src="/favicon.svg" alt="" width="28" height="28" />
           <span class="brand-text">Awesome Agentic AI <small>{navLabels.site}</small></span>
         </a>
 
         <div class="header-right">
           <nav class="nav" aria-label="Primary navigation">
             {navItems.map((item) => (
-              <a class:list={["nav-link", isActive(item.path) && 'active']} href={item.href}>{item.label}</a>
+              <a data-key={item.path} aria-current={isActive(item.path) ? "location" : undefined} class:list={["nav-link", isActive(item.path) && 'active']} href={item.href}>{item.label}</a>
             ))}
+            <details class="mobile-menu">
+              <summary>{t('更多','更多','More')} ▾</summary>
+              <div>
+                {navItems.slice(2,-1).map(item => <a aria-current={isActive(item.path) ? "location" : undefined} href={item.href}>{item.label}</a>)}
+                <a href={buildLangPath(lang,'/updates/')}>{navLabels.updates}</a>
+              </div>
+            </details>
           </nav>
           <LanguageSwitcher currentLang={lang} links={languageLinks} />
         </div>
       </div>
     </header>
 
+    <script>
+      document.addEventListener('keydown', event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          const input = document.querySelector<HTMLInputElement>('#query');
+          if (input) { input.focus(); input.select(); }
+          else document.querySelector<HTMLAnchorElement>('[data-key="/search/"]')?.click();
+        }
+        if (event.key === 'Escape') document.querySelector('.mobile-menu')?.removeAttribute('open');
+      });
+      document.addEventListener('click', e => {
+        if (e.target instanceof Element && !e.target.closest('.mobile-menu')) document.querySelector('.mobile-menu')?.removeAttribute('open');
+      });
+    </script>
     <main class="shell site-main">
       <slot />
     </main>
@@ -111,51 +134,73 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
 
 <style is:global>
   :root {
-    --bg: #f7f6f3;
-    --surface: #ffffff;
-    --surface-2: #f0eee9;
-    --line: #e3e0d9;
-    --line-strong: #cfcac0;
-    --text: #1b1c1f;
-    --text-soft: #3b3e45;
-    --muted: #6e717a;
-    --brand: #3150d4;
-    --brand-strong: #2640b0;
-    --brand-soft: rgba(49, 80, 212, 0.08);
-    --code-bg: #16181d;
+    --bg: light-dark(#fff, #0d1117);
+    --surface: var(--bg);
+    --surface-2: light-dark(#f6f8fa, #151b23);
+    --line: light-dark(#dce2e9, #30363d);
+    --line-strong: light-dark(#c4ced9, #485360);
+    --text: light-dark(#19212c, #eef3f8);
+    --text-soft: light-dark(#293440, #d4dbe3);
+    --muted: light-dark(#596778, #a0adbc);
+    --brand: light-dark(#145fc1, #79b8ff);
+    --brand-strong: light-dark(#0f4d9d, #a2ceff);
+    --brand-soft: light-dark(#eaf3ff, #172b45);
+    --success: light-dark(#187347, #68d69c);
+    --warning: light-dark(#a76304, #e9b751);
+    --rule: 1px solid var(--line);
     --max: 1180px;
-    --radius-lg: 14px;
-    --radius-md: 10px;
+    --radius-lg: 10px;
+    --radius-md: 8px;
     --header-h: 64px;
     --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
     --font-mono: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #131417;
-      --surface: #1a1b1f;
-      --surface-2: #222328;
-      --line: #2c2e34;
-      --line-strong: #3b3d44;
-      --text: #ecedef;
-      --text-soft: #c8cad0;
-      --muted: #91949d;
-      --brand: #8da1ff;
-      --brand-strong: #a8b7ff;
-      --brand-soft: rgba(141, 161, 255, 0.12);
-      --code-bg: #0e0f12;
-    }
-  }
-
   * { box-sizing: border-box; }
+  [hidden] {display:none !important}
+  button,summary {cursor:pointer}
+  .mobile-menu {display:none}
+  .pills {display:flex; flex-wrap:wrap;gap:.5rem}
+  .pills :is(button,a) {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    padding:.5rem .85rem;
+    min-height: 38px;
+    border-radius:var(--radius-md);
+    font:500 .9rem/1.45 var(--font-sans);
+    border:var(--rule);
+    background:var(--surface-2);
+    color:var(--text-soft);
+    transition:background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .pills :is(button,a):hover,.pills [aria-pressed=true],.pills [aria-current=true] {
+    color:var(--brand);
+    border-color:color-mix(in srgb,var(--brand) 45%,var(--line));
+    background:var(--brand-soft);
+  }
+  :focus-visible {outline: 2px solid var(--brand);outline-offset:3px}
+  .nav-link {white-space:nowrap}
+  .nav-link[data-key="/search/"]::before {content:"⌘ K";font: .74rem var(--font-mono);margin-right:.4rem;border:1px solid var(--line);border-radius:5px;padding:3px}
+  @media (max-width:1170px) {
+    .nav-link:is([data-key="/tracks/"],[data-key="/branches/"],[data-key="/walkthroughs/"],[data-key="/stages/"],[data-key="/resources/"]) {display:none}
+    .mobile-menu {display:block; position:relative; font-size:.93rem}
+    .mobile-menu summary {list-style:none;padding:.55rem;color:var(--text-soft)}
+    .mobile-menu summary::-webkit-details-marker {display:none}
+    .mobile-menu div {position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:160px;box-shadow:0 12px 30px #0001;padding:.5rem}
+    .mobile-menu a {display:block;padding:.65rem;color:var(--text)}
+    .mobile-menu a:hover, .mobile-menu [aria-current] {background:var(--brand-soft); color:var(--brand)}
+    .mobile-menu:has([aria-current]) summary {color:var(--brand)}
+  }
   html {
+    color-scheme: light dark;
     font-family: var(--font-sans);
     background: var(--bg);
     color: var(--text);
-    scroll-behavior: smooth;
+
     -webkit-font-smoothing: antialiased;
   }
-  body { margin: 0; min-height: 100vh; background: var(--bg); }
+  body { margin: 0; min-height: 100vh; display:flex; flex-direction:column; background: var(--bg); }
   a { color: var(--brand); text-decoration: none; }
   img { max-width: 100%; height: auto; }
   strong { color: var(--text); font-weight: 600; }
@@ -167,7 +212,7 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     position: sticky;
     top: 0;
     z-index: 40;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: color-mix(in srgb, var(--surface-2) 92%, transparent);
     backdrop-filter: saturate(1.4) blur(12px);
     border-bottom: 1px solid var(--line);
   }
@@ -187,17 +232,7 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     font-size: 0.98rem;
     white-space: nowrap;
   }
-  .brand-mark {
-    width: 1.75rem;
-    height: 1.75rem;
-    display: inline-grid;
-    place-items: center;
-    border-radius: 7px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
+  .brand-mark {width:1.75rem;height:1.75rem}
   .brand-text small {
     margin-left: 0.35rem;
     color: var(--muted);
@@ -223,8 +258,8 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     font-weight: 500;
     transition: color 140ms ease, background 140ms ease;
   }
-  .nav-link:hover { color: var(--text); background: var(--surface-2); }
-  .nav-link.active { color: var(--text); }
+  .nav-link:hover { color: var(--brand); background: var(--brand-soft); }
+  .nav-link.active { color: var(--brand); }
   .nav-link.active::after {
     content: '';
     position: absolute;
@@ -237,8 +272,9 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
   }
 
   /* Footer */
-  .site-main { padding: 3rem 0 5rem; }
+  .site-main { flex:1; padding: 2.35rem 0 5rem; }
   .site-footer {
+    background: var(--surface-2);
     border-top: 1px solid var(--line);
     padding: 2rem 0 3rem;
     color: var(--muted);
@@ -257,13 +293,27 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
 
   /* Type */
   h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; margin: 0; font-weight: 650; color: var(--text); }
-  h1 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.15; }
-  h2 { font-size: clamp(1.3rem, 1.8vw, 1.6rem); }
+  h1 { font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.3; letter-spacing: -.025em; text-wrap: balance; }
+  h2 { font-size: clamp(1.28rem, 1.8vw, 1.48rem); line-height: 1.45; font-weight:620; }
   h3 { font-size: 1.05rem; }
   p, li { line-height: 1.75; }
   .small { font-size: 0.9rem; }
   .muted, .section-copy, .section-head p { color: var(--muted); }
 
+  /* The homepage and the full lab share the same practice panel. */
+  .practice-layout {
+    display:grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    gap:clamp(2rem,5vw,4rem);
+    align-items:start;
+  }
+  .practice-layout > div:first-child {padding-top:3.6rem}
+  .practice-layout .hero-lead {max-width:29rem}
+  @media(max-width:960px) {
+    .practice-layout {grid-template-columns:minmax(0,1fr);gap:1.7rem}
+    .practice-layout > div:first-child {padding-top:0}
+    .practice-layout .hero-lead {max-width:42rem}
+  }
   /* Page heads */
   .hero {
     display: grid;
@@ -283,7 +333,8 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     margin: 0.9rem 0 0;
     max-width: 42rem;
     color: var(--text-soft);
-    font-size: 1.08rem;
+    font-size: 1.04rem;
+    text-wrap: pretty;
   }
   .button-row {
     display: flex;
@@ -292,6 +343,8 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     margin-top: 1.6rem;
   }
   .button {
+    font-family: inherit;
+    line-height:1.45;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -335,13 +388,15 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
   .stat span { display: block; color: var(--muted); font-size: 0.85rem; }
   .stat strong { display: block; margin-top: 0.2rem; font-size: 1.4rem; font-weight: 650; }
 
-  .section { margin-top: 3.5rem; }
+  .section { margin-top: 2.5rem; }
   .section-head {
     display: flex;
     align-items: end;
     justify-content: space-between;
     gap: 1rem;
-    margin: 0 0 1.25rem;
+    margin: 0 0 1rem;
+    padding-bottom: .65rem;
+    border-bottom: var(--rule);
   }
   .section-head p { margin: 0.4rem 0 0; }
   .section-link { color: var(--brand); font-weight: 500; font-size: 0.95rem; white-space: nowrap; }
@@ -353,11 +408,11 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
 
   .card {
     padding: 1.25rem;
-    transition: border-color 140ms ease, box-shadow 140ms ease;
+    transition: border-color 140ms ease, background 140ms ease;
   }
   .card:hover {
-    border-color: var(--line-strong);
-    box-shadow: 0 6px 20px -12px rgba(20, 22, 30, 0.25);
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+    background: color-mix(in srgb, var(--brand-soft) 32%, var(--surface));
   }
   .badge {
     display: inline-flex;
@@ -383,100 +438,6 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     overflow: auto;
   }
   .sidebar-panel.surface, .toc.surface { background: transparent; border: 0; border-radius: 0; }
-  .markdown { min-width: 0; max-width: 52rem; }
-  .markdown > :first-child { margin-top: 0; }
-  .markdown h1, .markdown h2, .markdown h3, .markdown h4 { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
-  .markdown h2 {
-    margin-top: 3rem;
-    margin-bottom: 1rem;
-    font-size: 1.45rem;
-  }
-  .markdown h3 { margin-top: 1.8rem; margin-bottom: 0.6rem; font-size: 1.15rem; }
-  .markdown p, .markdown li { color: var(--text-soft); font-size: 1.02rem; line-height: 1.85; }
-  .markdown li + li { margin-top: 0.2rem; }
-  .markdown a {
-    color: var(--brand);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
-    text-underline-offset: 0.2em;
-  }
-  .markdown a:hover { text-decoration-color: var(--brand); }
-  .markdown table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1.25rem 0;
-    font-size: 0.95rem;
-    display: block;
-    overflow-x: auto;
-  }
-  .markdown th, .markdown td {
-    border-bottom: 1px solid var(--line);
-    padding: 0.7rem 0.8rem;
-    text-align: left;
-    vertical-align: top;
-  }
-  .markdown th { color: var(--text); font-weight: 600; border-bottom-color: var(--line-strong); background: var(--surface-2); }
-  .markdown td { color: var(--text-soft); }
-  .markdown :not(pre) > code {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    padding: 0.1rem 0.35rem;
-    border-radius: 5px;
-    font-family: var(--font-mono);
-    font-size: 0.88em;
-  }
-  .markdown pre {
-    padding: 2.6rem 1.1rem 1.1rem;
-    overflow: auto;
-    border-radius: var(--radius-md);
-    background: var(--code-bg) !important;
-    font-size: 0.88rem;
-    line-height: 1.65;
-  }
-  .markdown pre code { font-family: var(--font-mono); }
-  .markdown pre[data-language='text'],
-  .markdown pre[data-language='plaintext'],
-  .markdown pre[data-language='markdown'] { white-space: pre-wrap; word-break: break-word; }
-  .markdown details {
-    margin: 1.25rem 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-  .markdown summary {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-    list-style: none;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .markdown summary::-webkit-details-marker { display: none; }
-  .markdown summary::before {
-    content: '';
-    flex: 0 0 auto;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-right: 1.5px solid var(--muted);
-    border-bottom: 1.5px solid var(--muted);
-    transform: translateY(-0.15rem) rotate(-45deg);
-    transition: transform 140ms ease;
-  }
-  .markdown details[open] > summary::before { transform: translateY(-0.25rem) rotate(45deg); }
-  .markdown summary:hover { color: var(--brand); }
-  .markdown details[open] > summary { border-bottom: 1px solid var(--line); }
-  .markdown details > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
-  .markdown details > pre { margin-left: 0.75rem; margin-right: 0.75rem; }
-  .markdown blockquote {
-    margin: 1.5rem 0;
-    border-left: 2px solid var(--line-strong);
-    padding: 0.1rem 0 0.1rem 1.1rem;
-  }
-  .markdown blockquote p { margin: 0.4rem 0; color: var(--muted); }
-  .markdown hr { display: none; }
-
   .toc-title, .panel-title {
     margin: 0 0 0.8rem;
     font-size: 0.8rem;
@@ -512,18 +473,26 @@ const syncedDate = manifest.syncedAt === 'pending-sync' ? null : new Date(manife
     .header-inner { flex-wrap: wrap; padding: 0.6rem 0; gap: 0.5rem 1rem; }
     .header-right { display: contents; }
     .brand { flex: 1; }
-    .nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; margin-left: -0.7rem; }
+    .nav { order: 3; width: 100%; justify-content:space-between; }
     .nav-link { white-space: nowrap; }
     .nav-link.active::after { display: none; }
-    .nav-link.active { background: var(--surface-2); }
+    .nav-link.active { background: var(--brand-soft); }
     .footer-inner { flex-direction: column; }
     .doc .sidebar-panel { display: none; }
-    .site-main { padding-top: 2rem; }
+    .site-main { padding-top: 1.55rem; }
   }
   @media (max-width: 640px) {
     .shell { width: calc(100% - 2rem); }
-    .brand-text small { display: none; }
+    .brand-text small, .nav-link[data-key="/search/"]::before { display: none; }
+    .nav-link {padding:.55rem .35rem}
+    .brand {font-size:.86rem; gap:.3rem}
+    .header-inner {gap:.25rem}
+    .brand-mark {width:1.45rem;height:1.45rem}
+    .lang-switcher .lang-link {padding:.25rem .32rem}
+    .brand-text {white-space:normal}
+    .section-head {flex-wrap:wrap}
     .card, .panel { padding: 1.1rem; }
     .button-row .button { flex: 1 1 auto; }
   }
+
 </style>

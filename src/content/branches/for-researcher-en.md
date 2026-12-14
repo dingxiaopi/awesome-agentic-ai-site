@@ -123,10 +123,12 @@ Read in order. The first two prevent treating citations as guarantees; the next 
 Next: use [Stage 6](/en/stages/06-memory-rag/) for literature RAG; [Stage 7](/en/stages/07-multi-agent-production/) for multiple agents; and the [MCP / Skills catalog](/en/resources/mcp-skills-catalog/) for external tools.
 
 <details markdown="1"><summary>⏱ Expand: time, accounts, cost, and data safety</summary>
+
 The first exercise takes about 20–40 minutes. For Private Data, pause and confirm IRB, institutional policy, contracts, data-owner consent, and tool terms. [Gemini Notebook privacy guidance](https://support.google.com/gemininotebook/answer/17004255) says general content is not directly used to train foundation models unless feedback is provided, and feedback may be reviewed by people; this does not automatically approve research uploads. Plans, quotas, and account rules change, so check official pages rather than preserving fixed prices.
 </details>
 <a id="research-workflow-marketplaces"></a><a id="multi-llm-research-stack-maintainer-setup"></a><a id="multi-agent-for-research"></a><a id="workflows-to-master"></a>
 <details markdown="1"><summary>🧪 Expand: turn one-paper practice into a rerunnable workflow</summary>
+
 ### Literature inbox
 Save DOI, URL, authors, year, and acquisition date; let tools summarize while linking each claim to the original; humans decide read, exclude, or verify and record why.
 ### Cross-paper synthesis
@@ -137,6 +139,7 @@ Save data versions, environment, seed, prompt, model/tool versions, outputs, and
 Check every claim, citation, table, figure, program, and journal rule. Authors make the final judgment and disclose use under journal policy.
 </details>
 <details markdown="1"><summary>🧯 Expand: common errors, alternatives, and troubleshooting</summary>
+
 | Problem | What to do first |
 |---|---|
 | Citation does not support the answer | Mark unsupported, narrow the question, and do not force a related citation |

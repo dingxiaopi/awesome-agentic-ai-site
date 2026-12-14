@@ -1,0 +1,101 @@
+---
+import { translator, type SiteLang } from '../lib/i18n';
+interface Props {
+  lang: SiteLang;
+}
+const t = translator(Astro.props.lang);
+const view = t('放大图片', '放大圖片', 'Enlarge image');
+---
+
+<dialog id="diagram-viewer" aria-label={view}>
+  <header>
+    <a target="_blank" rel="noopener">
+      {t('打开原图', '開啟原圖', 'Open original')} ↗
+    </a>
+    <button type="button">
+      {t('关闭', '關閉', 'Close')} <span aria-hidden="true">×</span>
+    </button>
+  </header>
+  <div>
+    <img alt="" />
+  </div>
+</dialog>
+<style>
+  dialog {
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    max-width: 95vw;
+    max-height: 94dvh;
+    background: var(--surface);
+    color: var(--text);
+  }
+  dialog::backdrop {
+    background: #08101dc4;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.7rem 0.4rem 1rem;
+  }
+  button {
+    font: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0.5rem;
+  }
+  span {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  div {
+    overflow: auto;
+    max-height: 79dvh;
+    background: white;
+  }
+  img {
+    display: block;
+    max-width: 94vw;
+    max-height: 79dvh;
+    cursor: zoom-in;
+  }
+  img.full {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+  :global(html:has(#diagram-viewer[open])) {
+    overflow: hidden;
+  }
+</style>
+<script>
+  const modal = document.querySelector<HTMLDialogElement>('#diagram-viewer')!;
+  const full = modal.querySelector('img')!;
+  const link = modal.querySelector('a')!;
+  modal.querySelector('button')!.onclick = () => modal.close();
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.close();
+  };
+  full.onclick = () => full.classList.toggle('full');
+  document.querySelectorAll<HTMLImageElement>('.doc-body p > img:only-child').forEach((img) => {
+    if (img.parentElement?.textContent?.trim()) return;
+    const trigger = document.createElement('button');
+    trigger.className = 'image-trigger';
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', modal.getAttribute('aria-label') + ' ' + img.alt);
+    img.before(trigger);
+    trigger.append(img);
+    trigger.onclick = () => {
+      full.src = link.href = img.currentSrc || img.src;
+      full.alt = img.alt;
+      full.classList.remove('full');
+      modal.showModal();
+    };
+  });
+</script>

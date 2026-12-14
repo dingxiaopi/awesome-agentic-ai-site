@@ -8,10 +8,12 @@
     "clean": "rm -rf .astro node_modules/.astro dist",
     "build": "npm run clean && astro build",
     "preview": "astro preview",
-    "sync:content": "node scripts/sync-content.mjs"
+    "sync:content": "node scripts/sync-content.mjs",
+    "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",
-    "astro": "^5.7.7"
+    "astro": "^5.7.7",
+    "parse5": "^7.3.0"
   }
 }

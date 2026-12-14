@@ -1,152 +1,176 @@
 ---
+import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CollectionGrid from '../components/CollectionGrid.astro';
 import { getSearchData } from '../lib/content';
-import { createSectionLanguageLinks, type SiteLang } from '../lib/i18n';
+import { createSectionLanguageLinks, translator, type SiteLang } from '../lib/i18n';
 
 interface Props {
   lang: SiteLang;
 }
-
 const { lang } = Astro.props;
+const t = translator(lang);
 const results = await getSearchData(lang);
-const labels = {
-  'zh-cn': {
-    eyebrow: '全站搜索',
-    title: '跨 Stages / Tracks / Branches / Resources 搜索内容',
-    intro: '统一搜索当前语言下的全部学习内容，适合快速定位主题、概念、路径和参考资料。',
-    input: '搜索标题、摘要、section 或关键词…',
-    all: '全部',
-    results: '匹配结果',
-    empty: '没有找到匹配内容',
-    emptyDesc: '试试更短的关键词，或者切换到其他集合筛选。'
-  },
-  'zh-tw': {
-    eyebrow: '全站搜尋',
-    title: '跨 Stages / Tracks / Branches / Resources 搜尋內容',
-    intro: '統一搜尋目前語言下的全部學習內容，適合快速定位主題、概念、路線和參考資料。',
-    input: '搜尋標題、摘要、section 或關鍵字…',
-    all: '全部',
-    results: '符合結果',
-    empty: '找不到符合內容',
-    emptyDesc: '試試更短的關鍵字，或切換到其他集合篩選。'
-  },
-  en: {
-    eyebrow: 'Global search',
-    title: 'Search across Stages, Tracks, Branches, and Resources',
-    intro: 'Search all learning content in the current language to quickly find concepts, paths, and supporting materials.',
-    input: 'Search titles, summaries, sections, or keywords…',
-    all: 'All',
-    results: 'Results',
-    empty: 'No matching content found',
-    emptyDesc: 'Try a shorter keyword or switch to another collection filter.'
-  }
-}[lang];
-
-const currentPath = '/search/';
-const items = results.map((item) => ({
-  title: item.title,
-  href: item.href,
-  description: item.description,
-  meta: item.meta,
-  detail: item.collectionLabel,
-  category: item.collection,
-  searchText: item.searchText
-}));
-const collectionFilters = Array.from(new Set(results.map((item) => item.collection))).map((collection) => ({
-  value: collection,
-  label: results.find((item) => item.collection === collection)?.collectionLabel ?? collection
-}));
+const filters = new Map(results.map((item) => [item.collection, item.collectionLabel]));
+const title = t('搜索学习内容', '搜尋學習內容', 'Search lessons');
+const hint = t('搜索标题、正文和代码示例', '搜尋標題、內文和程式碼範例', 'Search titles, text and code examples');
 ---
+
 <BaseLayout
-  title="搜索 · Awesome Agentic AI 学习站"
-  description={labels.intro}
+  title={title + ' · Awesome Agentic AI'}
+  description={hint}
   lang={lang}
-  currentPath={currentPath}
-  languageLinks={createSectionLanguageLinks(currentPath)}
+  currentPath="/search/"
+  languageLinks={createSectionLanguageLinks('/search/')}
 >
-  <section class="page-head">
-    <h1>{labels.title}</h1>
-    <p class="hero-lead">{labels.intro}</p>
-  </section>
-
-  <section class="section search-panel">
-    <div class="search-controls">
-      <input data-global-search-input class="search-input" type="search" placeholder={labels.input} />
-      <div class="filter-row" role="tablist" aria-label={labels.eyebrow}>
-        <button type="button" class="filter-chip is-active" data-filter="all">{labels.all}</button>
-        {collectionFilters.map((filter) => (
-          <button type="button" class="filter-chip" data-filter={filter.value}>{filter.label}</button>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section results" data-global-search-scope>
-    <p class="small muted results-count"><span data-results-count>{items.length}</span> {labels.results}</p>
-    <CollectionGrid items={items} />
-    <div class="search-empty" data-empty-state hidden>
-      <h3>{labels.empty}</h3>
-      <p class="muted">{labels.emptyDesc}</p>
-    </div>
-  </section>
+  <Breadcrumb lang={lang} section={t('搜索','搜尋','Search')} />
+  <h1>{title}</h1>
+  <input type="search" id="query" aria-label={hint} placeholder={hint} />
+  <div class="pills">
+    <button data-filter="" aria-pressed="true">
+      {t('全部', '全部', 'All')}
+    </button>
+    {Array.from(filters, ([key, label]) => (
+      <button data-filter={key} aria-pressed="false">
+        {label}
+      </button>
+    ))}
+  </div>
+  <p id="loading" class="muted small">
+    {t('正在加载全文索引…', '正在載入全文索引…', 'Loading full text…')}
+  </p>
+  <p id="fallback" hidden>
+    {t(
+      '全文索引加载失败，仅匹配标题和摘要。',
+      '全文索引載入失敗，僅匹配標題和摘要。',
+      'Full text unavailable. Searching titles and summaries only.',
+    )}
+  </p>
+  <p aria-live="polite" class="small muted">
+    {t('匹配结果', '符合結果', 'Results')} · <span id="total">{results.length}</span>
+  </p>
+  <div id="hits" data-src={'/' + lang + '.json'}>
+    {results.map((item) => (
+      <a href={item.href} data-group={item.collection}>
+        <span class="eyebrow">{item.collectionLabel}</span>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </a>
+    ))}
+  </div>
+  <p id="empty" hidden>
+    {t(
+      '没有匹配内容，试试更短的关键词。',
+      '沒有符合的內容，試試更短的關鍵字。',
+      'No matches. Try a shorter query.',
+    )}
+  </p>
 </BaseLayout>
-
 <style>
-  .page-head { max-width: 46rem; padding: 1rem 0 0; }
-  .search-panel { margin-top: 1.75rem; }
-  .results { margin-top: 1.5rem; }
-  .results-count { margin: 0 0 0.75rem; }
-  .search-controls { display: grid; gap: 0.75rem; }
-  .search-input {
-    width: 100%; min-height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-strong);
-    background: var(--surface); color: var(--text); padding: 0 1rem; font: inherit; font-size: 1rem;
+  #query {
+    width: 100%;
+    margin: 1.5rem 0 1rem;
+    padding: 1rem;
+    font: inherit;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: inherit;
+    border-radius: var(--radius-md);
   }
-  .search-input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
-  .search-input::placeholder { color: var(--muted); }
-  .filter-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .filter-chip {
-    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
-    padding: 0.35rem 0.75rem; border-radius: 999px; font: inherit; font-size: 0.86rem; cursor: pointer; transition: 140ms ease;
+  #hits a {
+    display: block;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--line);
   }
-  .filter-chip:hover { color: var(--text); border-color: var(--line-strong); }
-  .filter-chip.is-active { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
-  .search-empty { margin-top: 1rem; padding: 1.2rem 1.25rem; border-radius: var(--radius-md); border: 1px dashed var(--line-strong); }
+  #hits a:hover h3 {
+    color: var(--brand);
+  }
+  #hits p {
+    margin: 0.4rem 0 0;
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+  }
+  #hits :global(mark) {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
 </style>
-
 <script>
-  const scope = document.querySelector('[data-global-search-scope]');
-  const input = document.querySelector('[data-global-search-input]');
-  const countEl = document.querySelector('[data-results-count]');
-  const emptyState = document.querySelector('[data-empty-state]');
-  const chips = Array.from(document.querySelectorAll('[data-filter]'));
-  const cards = scope ? Array.from(scope.querySelectorAll('.collection-card')) : [];
-  let activeFilter = 'all';
-
-  const applyFilters = () => {
-    const term = (input instanceof HTMLInputElement ? input.value : '').trim().toLowerCase();
-    let visible = 0;
-    cards.forEach((card) => {
-      const search = (card.getAttribute('data-search') || '').toLowerCase();
-      const category = card.getAttribute('data-category') || 'all';
-      const matchesTerm = !term || search.includes(term);
-      const matchesFilter = activeFilter === 'all' || category === activeFilter;
-      const show = matchesTerm && matchesFilter;
-      card.toggleAttribute('hidden', !show);
-      if (show) visible += 1;
+  type Section = { id: string; text: string };
+  const input = document.querySelector<HTMLInputElement>('#query')!;
+  const list = document.querySelector<HTMLElement>('#hits')!;
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const index = new Map<string, Section[]>();
+  const items = Array.from(list.querySelectorAll('a'), (link) => ({
+    link,
+    href: link.getAttribute('href')!,
+    title: link.querySelector('h3')!.textContent!,
+    summary: link.querySelector('p')!.textContent!,
+    snippet: link.querySelector('p')!,
+  }));
+  const url = new URL(location.href);
+  input.value = url.searchParams.get('q') || '';
+  let category = filters.find((f) => f.dataset.filter === url.searchParams.get('group'))?.dataset.filter || '';
+  function search() {
+    const query = input.value.trim().toLowerCase();
+    let total = 0;
+    const matches: HTMLAnchorElement[] = [];
+    for (const f of filters) f.setAttribute('aria-pressed', String(f.dataset.filter === category));
+    for (const { link, href, title, summary, snippet } of items) {
+      const main = title.toLowerCase().includes(query) || href.includes(query);
+      const hit = !main && index.get(href)?.find((s) => s.text.toLowerCase().includes(query));
+      link.hidden =
+        (!!category && category !== link.dataset.group) ||
+        (!main && !hit && !summary.toLowerCase().includes(query));
+      if (link.hidden) continue;
+      total++;
+      link.href = hit && hit.id ? href + '#' + encodeURIComponent(hit.id) : href;
+      snippet.textContent = summary;
+      if (hit) {
+        const i = hit.text.toLowerCase().indexOf(query);
+        const mark = document.createElement('mark');
+        mark.textContent = hit.text.slice(i, i + query.length);
+        const end = i + query.length + 85;
+        snippet.replaceChildren(
+          (i > 42 ? '…' : '') + hit.text.slice(Math.max(0, i - 42), i),
+          mark,
+          hit.text.slice(i + query.length, end) + (end < hit.text.length ? '…' : ''),
+        );
+      }
+      if (main) matches.push(link);
+      else list.append(link);
+    }
+    list.prepend(...matches);
+    document.querySelector('#total')!.textContent = String(total);
+    document.getElementById('empty')!.hidden = total > 0;
+    for (const [key, value] of [
+      ['q', input.value],
+      ['group', category],
+    ]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, '', url);
+  }
+  filters.forEach(
+    (f) =>
+      (f.onclick = () => {
+        category = f.dataset.filter!;
+        search();
+      }),
+  );
+  input.oninput = search;
+  input.focus({ preventScroll: true });
+  search();
+  fetch(list.dataset.src!)
+    .then((r) => r.json())
+    .then((data) => {
+      for (const item of data) index.set(item.href, item.sections);
+      search();
+    })
+    .catch(() => {
+      document.getElementById('fallback')!.hidden = false;
+    })
+    .finally(() => {
+      document.getElementById('loading')!.hidden = true;
     });
-    if (countEl) countEl.textContent = String(visible);
-    if (emptyState) emptyState.hidden = visible > 0;
-  };
-
-  chips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      activeFilter = chip.getAttribute('data-filter') || 'all';
-      chips.forEach((el) => el.classList.toggle('is-active', el === chip));
-      applyFilters();
-    });
-  });
-
-  input?.addEventListener('input', applyFilters);
-  applyFilters();
 </script>

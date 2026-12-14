@@ -8,6 +8,7 @@ sourceRepo: "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
 language: "en"
 languageLabel: "English"
 baseSlug: "07-5-advanced-agentic-concepts"
+order: 7.5
 ---
 # Stage 7.5 — Advanced Agentic Choices: Add Complexity Only When Evidence Calls for It
 

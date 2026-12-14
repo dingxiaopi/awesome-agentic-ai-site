@@ -39,6 +39,7 @@ const taxonomy = {
 };
 ---
 <ContentLayout
+  body={entry.body ?? ''}
   title={entry.data.title}
   description={summary ?? entry.data.description}
   collectionLabel={entry.data.section}

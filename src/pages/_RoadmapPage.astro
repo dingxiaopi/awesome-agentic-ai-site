@@ -1,128 +1,291 @@
 ---
+import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollectionByLang } from '../lib/content';
-import { buildEntryRoute, createSectionLanguageLinks, type SiteLang } from '../lib/i18n';
-
+import { render } from 'astro:content';
+import { getCollectionByLang, splitEntryTitle } from '../lib/content';
+import {
+  buildEntryRoute,
+  buildLangPath,
+  createSectionLanguageLinks,
+  translator,
+  type SiteLang,
+} from '../lib/i18n';
 interface Props {
   lang: SiteLang;
 }
-
 const { lang } = Astro.props;
-const [stages, tracks] = await Promise.all([
-  getCollectionByLang('stages', lang),
-  getCollectionByLang('tracks', lang)
-]);
-
-const labels = {
-  'zh-cn': {
-    eyebrow: '路线图',
-    title: '学习地图总览',
-    intro: '按顺序读完所有学习阶段，再根据目标挑选补充路线。',
-    stageTitle: '共用基础 + 进阶主线',
-    trackTitle: '补充路线'
-  },
-  'zh-tw': {
-    eyebrow: '路線圖',
-    title: '學習地圖總覽',
-    intro: '按順序讀完所有學習階段，再依目標挑選補充路線。',
-    stageTitle: '共用基礎 + 進階主線',
-    trackTitle: '補充路線'
-  },
-  en: {
-    eyebrow: 'Learning Roadmap',
-    title: 'Roadmap Overview',
-    intro: 'This page reorganizes Stages and Tracks into a clearer route view for the current language.',
-    stageTitle: 'Shared Foundations + Main Path',
-    trackTitle: 'Supplemental Tracks'
-  }
-}[lang];
+const t = translator(lang);
+const [stages, tracks, roles, projects] = await Promise.all(
+  (['stages', 'tracks', 'branches', 'walkthroughs'] as const).map((key) => getCollectionByLang(key, lang)),
+);
+const project = projects.find((e) => e.data.baseSlug === 'build-first-agent-in-7-steps');
+const headings = project ? (await render(project)).headings : [];
+const title = t('我的学习地图', '我的學習地圖', 'My learning map');
+const intro = t(
+  '选一个目标，把已掌握的内容打勾。下次回来，从第一个未完成的节点继续。',
+  '選一個目標，把已掌握的內容打勾。下次回來，從第一個未完成的節點繼續。',
+  'Choose a goal and check off what you already know. Pick up at the first unfinished step.',
+);
+const goals = [
+  ['all', t('系统学习', '系統學習', 'Full path')],
+  ['build', t('搭建 Agent', '打造 Agent', 'Build an agent')],
+  ['work', t('提高工作效率', '提升工作效率', 'CLI workflow')],
+];
+const rows = [...roles, ...stages, ...tracks].map((entry) => {
+  const role = roles.includes(entry);
+  const stage = stages.includes(entry);
+  const order = entry.data.order;
+  const step =
+    stage && headings.find((h) => h.depth === 2 && h.text.match(/^Stage\s+(\d+)\b/i)?.[1] === String(order));
+  const lab = stage ? [3, 7, 6].indexOf(order ?? -1) + 1 : 0;
+  return {
+    href: buildEntryRoute(role ? 'branches' : stage ? 'stages' : 'tracks', entry),
+    role: role ? entry.data.baseSlug : '',
+    goals: role ? '' : stage ? (step ? 'all build' : 'all') : 'work',
+    title: entry.data.title,
+    index: splitEntryTitle(entry.data.title).index || '•',
+    desc: entry.data.description,
+    project: step && project ? buildEntryRoute('walkthroughs', project) + '#' + step.slug : null,
+    lab: lab ? buildLangPath(lang, '/lab/?case=' + lab) : null,
+  };
+});
 ---
+
 <BaseLayout
-  title={`${labels.title} · Awesome Agentic AI 学习站`}
-  description={labels.intro}
+  title={title + ' · Awesome Agentic AI'}
+  description={intro}
   lang={lang}
   currentPath="/roadmap/"
   languageLinks={createSectionLanguageLinks('/roadmap/')}
 >
-  <section class="page-head">
-    <p class="eyebrow">{labels.eyebrow}</p>
-    <h1>{labels.title}</h1>
-    <p class="hero-lead">{labels.intro}</p>
-  </section>
-
-  <section class="section">
-    <h2 class="roadmap-heading">{labels.stageTitle}</h2>
-    <ol class="roadmap">
-      {stages.map((entry) => (
-        <li class="roadmap-item">
-          <span class="roadmap-index">{entry.data.order ?? '-'}</span>
-          <a class="roadmap-card" href={buildEntryRoute('stages', entry)}>
-            <h3>{entry.data.title}</h3>
-            {entry.data.description && <p class="muted small">{entry.data.description}</p>}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="section">
-    <h2 class="roadmap-heading">{labels.trackTitle}</h2>
-    <div class="grid cols-2">
-      {tracks.map((entry) => (
-        <a class="card track-card" href={buildEntryRoute('tracks', entry)}>
-          <h3>{entry.data.title}</h3>
-          {entry.data.description && <p class="muted small">{entry.data.description}</p>}
-        </a>
+  <Breadcrumb lang={lang} section={t('路线图','路線圖','Roadmap')} />
+  <h1>{title}</h1>
+  <p class="hero-lead">{intro}</p>
+  <div class="controls">
+    <div class="pills">
+      {goals.map(([key, name]) => (
+        <button data-goal={key} aria-pressed={key === 'all'}>
+          {name}
+        </button>
       ))}
     </div>
-  </section>
+    <select id="role" aria-label={t('我的身份', '我的身分', 'My role')}>
+      <option value="">{t('添加身份路线（可选）', '加入身分路線（選填）', 'Add a role guide (optional)')}</option>
+      {roles.map((e) => (
+        <option value={e.data.baseSlug}>{e.data.title.split('（')[0]}</option>
+      ))}
+    </select>
+  </div>
+  <div class="panel progress">
+    <div aria-live="polite">
+      {t('路线进度', '路線進度', 'Path progress')} <b id="score"></b>
+      <progress value="0" max="1" aria-label={title}></progress>
+      <a id="continue" data-start={t('下一站', '下一站', 'Next')}></a>
+      <a id="finished" hidden href={buildLangPath(lang, '/lab/')}>
+        {t('已完成，进入实验室', '已完成，進入實驗室', 'Complete! Try the lab')} →
+      </a>
+    </div>
+    <span class="small muted">
+      {t('进度和收藏保存在当前浏览器。', '進度和收藏儲存在目前瀏覽器。', 'Saved in this browser.')}
+    </span>
+    <span data-storage-error hidden>
+      {t('无法保存进度', '無法儲存進度', 'Cannot save progress')}
+    </span>
+  </div>
+  <ol id="path">
+    {rows.map((row) => (
+      <li data-goals={row.goals} data-role={row.role} hidden={!row.goals.includes('all')}>
+        <span class="node">{row.index}</span>
+        <div class="lesson">
+          <a class="article" href={row.href}>
+            {row.title}
+          </a>
+          <p class="small muted">{row.desc}</p>
+          <div class="tools">
+            <label>
+              <input type="checkbox" />
+              {t('已掌握', '已掌握', 'Completed')}
+            </label>
+            {row.project && (
+              <a data-project hidden href={row.project}>
+                {t('实战对应步骤', '實作對應步驟', 'Project step')} ↗
+              </a>
+            )}
+            {row.lab && <a href={row.lab}>{t('模拟练习', '模擬練習', 'Try a case')} ↗</a>}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
 </BaseLayout>
-
 <style>
-  .page-head { max-width: 46rem; padding: 1rem 0 0; }
-  .roadmap-heading { margin-bottom: 1.5rem; }
-  .roadmap { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
-  .roadmap-item {
-    position: relative;
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 1.1rem;
-    padding-bottom: 1rem;
+  .controls,
+  .tools {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
   }
-  .roadmap-item:not(:last-child)::before {
+  .controls {
+    margin: 1.5rem 0;
+  }
+  select {
+    background: var(--surface);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    max-width: 100%;
+  }
+  .progress,
+  #path {
+    max-width: 850px;
+  }
+  progress {
+    display: block;
+    width: 100%;
+    height: 0.65rem;
+    accent-color: var(--brand);
+    margin: 0.5rem 0 0.9rem;
+  }
+  .progress span {
+    display: inline-block;
+    margin-top: 0.65rem;
+    font-size: 0.82rem;
+  }
+  #path {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 1rem;
+    position: relative;
+  }
+  li::before {
     content: '';
     position: absolute;
-    left: 17.5px;
-    top: 40px;
-    bottom: 4px;
+    left: 19px;
+    top: 0;
+    bottom: 0;
     width: 1px;
     background: var(--line-strong);
   }
-  .roadmap-index {
-    width: 36px;
-    height: 36px;
-    margin-top: 0.75rem;
-    border-radius: 50%;
+  li.last::before {
+    display: none;
+  }
+  .node {
+    z-index: 1;
     display: grid;
     place-items: center;
-    background: var(--surface);
     border: 1px solid var(--line-strong);
-    color: var(--text);
+    background: var(--surface);
+    font: 500 0.95rem var(--font-mono);
+    height: 40px;
+    border-radius: 50%;
+  }
+  li:has(:checked) .node {
+    background: var(--brand);
+    color: var(--surface);
+  }
+  .lesson {
+    padding: 0.3rem 0 2rem;
+    min-width: 0;
+  }
+  .article {
     font-weight: 600;
-    font-size: 0.9rem;
-  }
-  .roadmap-card {
-    display: block;
-    padding: 1rem 1.2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid transparent;
     color: var(--text);
-    transition: background 140ms ease, border-color 140ms ease;
+    font-size: 1.08rem;
   }
-  .roadmap-card:hover { background: var(--surface); border-color: var(--line); }
-  .roadmap-card:hover h3 { color: var(--brand); }
-  .roadmap-card h3, .track-card h3 { line-height: 1.5; }
-  .roadmap-card p, .track-card p { margin: 0.35rem 0 0; line-height: 1.7; }
-  .track-card { color: var(--text); }
-  .track-card:hover h3 { color: var(--brand); }
+  .article:hover {
+    color: var(--brand);
+  }
+  p.small {
+    margin: 0.35rem 0;
+  }
+  .tools {
+    font-size: 0.9rem;
+    gap: 0.55rem 1rem;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+  }
+  input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--brand);
+    margin: 0;
+  }
 </style>
+<script>
+  import { read, store, reading, updateReading, resume } from '../lib/study';
+  const role = document.querySelector<HTMLSelectElement>('#role')!;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goal]'));
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('#path li'));
+  const key = location.pathname;
+  const url = new URL(location.href);
+  const pref = read(key, { goal: 'all', role: '' });
+  const requested = url.searchParams.get('goal') || pref.goal;
+  let goal = buttons.find((b) => b.dataset.goal === requested)?.dataset.goal || 'all';
+  role.value = url.searchParams.get('role') ?? pref.role;
+  if (role.selectedIndex < 0) role.value = '';
+  const path = (row: HTMLElement) => row.querySelector('a')!.getAttribute('href')!;
+  function draw() {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(goal === b.dataset.goal)));
+    for (const row of rows) {
+      row.hidden = row.dataset.role
+        ? role.value !== row.dataset.role
+        : !row.dataset.goals!.split(' ').includes(goal);
+      row.classList.remove('last');
+      row.querySelector('input')!.checked = !!reading(path(row)).done;
+      const project = row.querySelector<HTMLElement>('[data-project]');
+      if (project) project.hidden = goal !== 'build';
+    }
+    const active = rows.filter((row) => !row.hidden);
+    active.at(-1)?.classList.add('last');
+    const remaining = active.filter((row) => !row.querySelector('input')!.checked);
+    const count = active.length - remaining.length;
+    document.querySelector('#score')!.textContent = count + ' / ' + active.length;
+    document.querySelector('progress')!.value = count / Math.max(1, active.length);
+    const next = document.querySelector<HTMLAnchorElement>('#continue')!;
+    next.hidden = !remaining.length;
+    document.querySelector<HTMLElement>('#finished')!.hidden = !!remaining.length;
+    if (remaining.length) {
+      const first = remaining[0];
+      next.href = resume(path(first), reading(path(first)));
+      next.textContent = next.dataset.start + ' · ' + first.querySelector('a')!.textContent + ' →';
+    }
+  }
+  function change() {
+    store(key, { goal, role: role.value });
+    url.searchParams.set('goal', goal);
+    if (role.value) url.searchParams.set('role', role.value);
+    else url.searchParams.delete('role');
+    history.replaceState(null, '', url);
+    draw();
+  }
+  for (const button of buttons)
+    button.onclick = () => {
+      goal = button.dataset.goal!;
+      change();
+    };
+  role.onchange = change;
+  for (const row of rows) {
+    const check = row.querySelector('input')!;
+    check.onchange = () => {
+      updateReading(path(row), { done: check.checked });
+      draw();
+    };
+  }
+  if (url.searchParams.has('goal') || url.searchParams.has('role')) change();
+  else draw();
+  window.addEventListener('pageshow', draw);
+  window.addEventListener('storage', draw);
+</script>

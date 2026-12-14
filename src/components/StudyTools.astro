@@ -1,0 +1,303 @@
+---
+import { translator, type SiteLang, buildLangPath } from '../lib/i18n';
+import { getCollectionByLang, reviewInfo } from '../lib/content';
+import Review from './Review.astro';
+
+interface Props {
+  lang: SiteLang;
+  body: string;
+  path: string;
+}
+const { lang, body, path } = Astro.props;
+const t = translator(lang);
+const glossary = (await getCollectionByLang('resources', lang)).find((item) => item.data.baseSlug === 'glossary');
+const terms =
+  path === '/resources/glossary/'
+    ? []
+    : Array.from(
+        (glossary?.body ?? '').matchAll(/^- \[\*\*([A-Za-z ]+).*?\]\(#([^)]*)\) — (.+)$/gm),
+        ([, term, id, desc]) => ({
+          term: term.trim(),
+          href: buildLangPath(lang, '/resources/glossary/#' + id),
+          desc,
+        }),
+      );
+const labCase = path.includes('03-tool') ? 1 : path.includes('07-multi') ? 2 : path.includes('06-memory') ? 3 : 0;
+---
+
+<div class="study" data-path={buildLangPath(lang, path)} data-terms={JSON.stringify(terms)}>
+  <div class="pills">
+    <button
+      data-save
+      aria-pressed="false"
+      data-on={t('已收藏', '已收藏', 'Saved')}
+      data-off={t('收藏', '收藏', 'Save')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />
+      </svg>
+      <span></span>
+    </button>
+    <button
+      data-done
+      aria-pressed="false"
+      data-on={t('已学完', '已學完', 'Completed')}
+      data-off={t('标记学完', '標記學完', 'Mark complete')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12 3 3 5-6" />
+      </svg>
+      <span></span>
+    </button>
+    {labCase > 0 && (
+      <a href={buildLangPath(lang, '/lab/?case=' + labCase)}>{t('动手练习', '動手練習', 'Practice')} →</a>
+    )}
+  </div>
+  <span class="small muted" data-checks hidden>
+    <i aria-hidden="true"></i>
+    {t('自查清单', '自查清單', 'Checklist')} <strong></strong>
+  </span>
+  <Review info={reviewInfo(body)} lang={lang} />
+  <span hidden data-storage-error>
+    {t(
+      '本机存储不可用，进度无法保存。',
+      '本機儲存不可用，無法保存進度。',
+      'Storage unavailable. Progress cannot be saved.',
+    )}
+  </span>
+</div>
+<div class="definition" popover="auto" id="term-info">
+  <span></span> <a>{t('查看词典', '查看詞典', 'Glossary')} ↗</a>
+</div>
+<style>
+  .study {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    margin-top: 1.1rem;
+  }
+  .study .pills > * {
+    font-size: 0.84rem;
+    padding: 0.38rem 0.8rem;
+    text-decoration: none;
+    min-height: 34px;
+  }
+  .study button svg,
+  :global(.doc-body + .pills button svg) {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .study [data-save][aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+  [data-checks] {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+  [data-checks] i {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: conic-gradient(var(--success) var(--filled, 0%), var(--line) 0);
+    mask: radial-gradient(circle, transparent 42%, #000 47%);
+  }
+  @media (max-width: 500px) {
+    .study {
+      gap: 0.7rem;
+    }
+    .study .pills > * {
+      padding-inline: 0.55rem;
+    }
+    [data-checks] {
+      gap: 0.28rem;
+    }
+    [data-checks] i {
+      display: none;
+    }
+  }
+  :global(.doc-body .term) {
+    font: inherit;
+    display: inline;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    text-decoration: underline dotted var(--brand);
+    text-underline-offset: 4px;
+  }
+  .definition {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(310px, 90vw);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 28px #0002;
+    padding: 1rem;
+    line-height: 1.6;
+    font-size: 0.9rem;
+  }
+</style>
+<script>
+  import { reading, updateReading } from '../lib/study';
+  const tools = document.querySelector<HTMLElement>('.study')!;
+  const body = document.querySelector<HTMLElement>('.doc-body')!;
+  const path = tools.dataset.path!;
+  const checks = Array.from(body.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
+  const totals = tools.querySelector<HTMLElement>('[data-checks]')!;
+  const keys = checks.map((box, i) => {
+    const key = box.closest('li')?.textContent?.trim() || 'task ' + i;
+    box.disabled = false;
+    const item = box.closest('li.task-list-item');
+    if (item && !item.querySelector('li')) {
+      item.addEventListener('click', (e) => {
+        if (
+          !(e.target instanceof Element) ||
+          e.target.closest('a,button,input,label,summary') ||
+          window.getSelection()?.toString()
+        )
+          return;
+        box.click();
+      });
+    }
+    box.setAttribute('aria-label', key);
+    return key;
+  });
+  function count() {
+    totals.hidden = !checks.length;
+    const completed = checks.filter((c) => c.checked).length;
+    totals.querySelector('strong')!.textContent = completed + ' / ' + checks.length;
+    totals.style.setProperty('--filled', (completed * 100) / Math.max(1, checks.length) + '%');
+  }
+  const end = document.createElement('div');
+  end.className = 'pills';
+  const finish = tools.querySelector<HTMLButtonElement>('[data-done]')!.cloneNode(true) as HTMLButtonElement;
+  end.append(finish);
+  body.after(end);
+  const buttons = ['saved', 'done'] as const;
+  const controls = [tools.querySelector('button[data-save]')!, tools.querySelector('button[data-done]')!];
+  function refresh() {
+    const entry = reading(path);
+    buttons.forEach((key, i) => {
+      const button = controls[i] as HTMLButtonElement;
+      button.querySelector('span')!.textContent = (entry[key] ? button.dataset.on : button.dataset.off)!;
+      button.setAttribute('aria-pressed', String(!!entry[key]));
+    });
+    finish.querySelector('span')!.textContent = controls[1].textContent;
+    finish.setAttribute('aria-pressed', String(!!entry.done));
+    if (entry.checks) checks.forEach((box, i) => (box.checked = entry.checks!.includes(keys[i])));
+    count();
+  }
+  buttons.forEach((key, i) =>
+    controls[i].addEventListener('click', () => {
+      updateReading(path, { [key]: !reading(path)[key] });
+      refresh();
+    }),
+  );
+  finish.onclick = () => (controls[1] as HTMLButtonElement).click();
+  checks.forEach(
+    (box) =>
+      (box.onchange = () => {
+        updateReading(path, { checks: keys.filter((_, i) => checks[i].checked) });
+        count();
+      }),
+  );
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', refresh);
+
+  const headings = Array.from(body.querySelectorAll<HTMLElement>('h2[id],h3[id],h4[id]'));
+  function record() {
+    const visible = headings.filter((h) => h.getClientRects().length && h.getBoundingClientRect().top <= 150);
+    const ratio = (innerHeight - body.getBoundingClientRect().top) / Math.max(1, body.offsetHeight);
+    updateReading(path, {
+      at: Date.now(),
+      heading: visible.at(-1)?.id || '',
+      percent: Math.max(0, Math.min(100, Math.round(100 * ratio))),
+    });
+  }
+  let timer = 0;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(record, 300);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('pageshow', schedule);
+  window.addEventListener('pagehide', () => {
+    clearTimeout(timer);
+    record();
+  });
+
+  // Annotate the first occurrence in prose, leaving links, examples and headings alone.
+  const popup = document.querySelector<HTMLElement>('#term-info')!;
+  const terms: { term: string; href: string; desc: string }[] = JSON.parse(tools.dataset.terms!);
+  if ('showPopover' in popup && terms.length) {
+    const seen = new Set<string>();
+    const pattern = new RegExp(
+      '\\b(' +
+        terms
+          .map((t) => t.term)
+          .sort((a, b) => b.length - a.length)
+          .join('|') +
+        ')\\b',
+      'g',
+    );
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement!;
+      if (el.closest('p,li') && !el.closest('a,code,pre,button,summary,details,.task-list-item'))
+        nodes.push(walker.currentNode as Text);
+    }
+    let closeTimer = 0;
+    const close = () => {
+      closeTimer = window.setTimeout(() => popup.hidePopover(), 250);
+    };
+    popup.onmouseenter = () => clearTimeout(closeTimer);
+    popup.onmouseleave = close;
+    for (const node of nodes) {
+      const pieces: (string | HTMLElement)[] = [];
+      let last = 0;
+      for (const hit of node.data.matchAll(pattern)) {
+        if (seen.has(hit[0])) continue;
+        const def = terms.find((t) => t.term === hit[0])!;
+        seen.add(def.term);
+        const btn = document.createElement('button');
+        btn.className = 'term';
+        btn.textContent = def.term;
+        btn.setAttribute('aria-description', def.desc);
+        btn.onclick = () => {
+          clearTimeout(closeTimer);
+          popup.querySelector('span')!.textContent = def.desc;
+          popup.querySelector('a')!.href = def.href;
+          popup.showPopover();
+          const box = btn.getBoundingClientRect();
+          popup.style.left = Math.max(8, Math.min(box.left, innerWidth - popup.offsetWidth - 8)) + 'px';
+          popup.style.top =
+            (box.bottom + popup.offsetHeight + 10 > innerHeight
+              ? Math.max(4, box.top - popup.offsetHeight - 6)
+              : box.bottom + 6) + 'px';
+        };
+        btn.onmouseenter = () => {
+          if (matchMedia('(hover:hover)').matches) btn.click();
+        };
+        btn.onmouseleave = close;
+        pieces.push(node.data.slice(last, hit.index), btn);
+        last = hit.index! + def.term.length;
+      }
+      if (last) node.replaceWith(...pieces, node.data.slice(last));
+    }
+  }
+</script>

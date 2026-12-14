@@ -1,0 +1,42 @@
+---
+import Breadcrumb from '../components/Breadcrumb.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Lab from '../components/Lab.astro';
+import { translator, buildLangPath, createSectionLanguageLinks, type SiteLang } from '../lib/i18n';
+interface Props {
+  lang: SiteLang;
+}
+const { lang } = Astro.props;
+const t = translator(lang);
+const title = t('这份摘要，能交给读者吗？', '這份摘要，能交給讀者嗎？', 'Is this summary ready to share?');
+const intro = t(
+  '对照工具返回的证据，决定助手下一步怎么做。三道模拟题都能反复尝试，无需 API 密钥。',
+  '對照工具回傳的證據，決定助手下一步怎麼做。三道模擬題都能反覆嘗試，無需 API 金鑰。',
+  'Compare the draft with the evidence and choose the next action. Retry any simulation without an API key.',
+);
+---
+
+<BaseLayout
+  title={title + ' · Agent Lab'}
+  description={intro}
+  lang={lang}
+  currentPath="/lab/"
+  languageLinks={createSectionLanguageLinks('/lab/')}
+>
+  <div class="practice-layout">
+    <div>
+      <Breadcrumb lang={lang} section={t('实验室', '實驗室', 'Lab')} />
+      <h1>{title}</h1>
+      <p class="hero-lead">{intro}</p>
+      <div class="button-row">
+        <a class="button primary" href={buildLangPath(lang, '/walkthroughs/build-first-agent-in-7-steps/')}>
+          {t('七步实战', '七步實作', '7-step project')} →
+        </a>
+        <a class="button" href={buildLangPath(lang, '/roadmap/?goal=build')}>
+          {t('搭建 Agent 路线', '打造 Agent 路線', 'Agent learning path')}
+        </a>
+      </div>
+    </div>
+    <Lab lang={lang} />
+  </div>
+</BaseLayout>

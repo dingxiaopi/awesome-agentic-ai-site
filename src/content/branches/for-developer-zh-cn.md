@@ -154,10 +154,12 @@ git diff -- README.md
 下一站：设计 Skills／MCP 走 [Stage 5](/stages/05-claude-code-ecosystem/)；做 Eval、Observability 与 production gate 走 [Stage 7](/stages/07-multi-agent-production/)；比较 CLI agents 看 [CLI agent 指南](/resources/cli-agents-guide/)。
 
 <details markdown="1"><summary>⏱ 展开：时间、环境、费用与 secret 边界</summary>
+
 第一个练习约需 20–40 分钟。使用可丢弃 repo 或新 branch，先看 `git status`，不要让代理覆盖同事或其他工具正在修改的文件。API key 放环境变量或 secret store，不放进 prompt、README 或 commit；关闭不需要的网络、外部目录与 shell 权限。费用随 Model、Provider、输入量和重试次数变化。Sandbox 只能缩小爆炸范围；外部服务、credential 与人工批准仍需分别保护。
 </details>
 <a id="必练流程按使用频率"></a><a id="3-个具体-workflow-recipe"></a>
 <details markdown="1"><summary>🧪 展开：从每日小改走到团队 workflow</summary>
+
 ### 每日开发
 `plan → 人工批准 → 小改 → diff → test → review → commit`。每一步都应能停下。
 ### PR review
@@ -169,6 +171,7 @@ CI agent 使用只读 token、最小 repo 权限与固定输入。Issue、PR 或
 </details>
 <a id="常见踩坑anti-patterns"></a>
 <details markdown="1"><summary>🧯 展开：常见错误、替代方案与 rollback</summary>
+
 | 问题 | 改成什么 |
 |---|---|
 | 看到 IDE 画面就以为工具只能在 IDE 用 | 分开看核心身份与所有 Surface |

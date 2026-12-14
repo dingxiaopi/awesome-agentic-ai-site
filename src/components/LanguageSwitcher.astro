@@ -29,7 +29,7 @@ const { currentLang, links } = Astro.props;
     gap: 2px;
     padding: 2px;
     border-radius: 8px;
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--line);
   }
   .lang-link {
@@ -42,8 +42,7 @@ const { currentLang, links } = Astro.props;
   }
   .lang-link:hover { color: var(--text); }
   .lang-link.active {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    background: var(--brand-soft);
+    color: var(--brand);
   }
 </style>

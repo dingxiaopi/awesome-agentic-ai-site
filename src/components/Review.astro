@@ -1,0 +1,43 @@
+---
+import { translator, type SiteLang } from '../lib/i18n';
+interface Props {
+  lang: SiteLang;
+  info: { date: string; days: number } | null;
+}
+const { lang, info } = Astro.props;
+const t = translator(lang);
+---
+
+{info && (
+  <span
+    class="review small"
+    data-review={info.date}
+    data-days={info.days}
+    data-fresh={t('已核验', '已查核', 'Reviewed')}
+    data-soon={t('即将复核', '即將複查', 'Review soon')}
+    data-due={t('待复核', '待複查', 'Review due')}
+  >
+    {t('上游核验', '上游查核', 'Upstream review')} {info.date} · <span></span>
+  </span>
+)}
+<style>
+  .review {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .review span {
+    color: var(--brand);
+  }
+  .review[data-state='due'] span {
+    color: light-dark(#995415, #ffbe86);
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-review]').forEach((el) => {
+    const days = Number(el.dataset.days);
+    const remaining = days - Math.floor((Date.now() - Date.parse(el.dataset.review!)) / 86400000);
+    const state = remaining < 0 ? 'due' : remaining <= 14 ? 'soon' : 'fresh';
+    el.dataset.state = state;
+    el.querySelector('span')!.textContent = el.dataset[state]!;
+  });
+</script>

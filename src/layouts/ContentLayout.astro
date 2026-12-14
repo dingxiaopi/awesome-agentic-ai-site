@@ -1,4 +1,9 @@
 ---
+import '../styles/reader.css';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import DiagramViewer from '../components/DiagramViewer.astro';
+import Coach from '../components/Coach.astro';
+import StudyTools from '../components/StudyTools.astro';
 import BaseLayout from './BaseLayout.astro';
 import { buildLangPath, type CollectionKey, type SiteLang } from '../lib/i18n';
 
@@ -22,6 +27,7 @@ interface AdjacentLink {
 }
 
 interface Props {
+  body: string;
   title: string;
   description?: string;
   collectionLabel: string;
@@ -50,7 +56,6 @@ const {
   collectionLabel,
   collection,
   sourceUrl,
-  sourcePath,
   syncedAt,
   headings = [],
   lang,
@@ -67,7 +72,7 @@ const ui = {
     doc: '',
     home: '首页',
     langVersion: '语言版本',
-    syncedAt: '更新于',
+    syncedAt: '全站同步于',
     sourceRepo: '在 GitHub 查看原文',
     sourcePath: '查看源文件路径',
     prev: '上一页',
@@ -75,6 +80,7 @@ const ui = {
     onThisPage: '本页目录',
     emptyToc: '该页面暂时没有可展示的目录标题。',
     backToTop: '返回顶部',
+    wrap: '自动换行',
     copy: '复制',
     copied: '已复制',
     failed: '失败',
@@ -84,7 +90,7 @@ const ui = {
     doc: '',
     home: '首頁',
     langVersion: '語言版本',
-    syncedAt: '更新於',
+    syncedAt: '全站同步於',
     sourceRepo: '在 GitHub 查看原文',
     sourcePath: '查看原始檔案路徑',
     prev: '上一頁',
@@ -92,6 +98,7 @@ const ui = {
     onThisPage: '本頁目錄',
     emptyToc: '此頁暫時沒有可顯示的目錄標題。',
     backToTop: '返回頂部',
+    wrap: '自動換行',
     copy: '複製',
     copied: '已複製',
     failed: '失敗',
@@ -101,7 +108,7 @@ const ui = {
     doc: 'Documentation',
     home: 'Home',
     langVersion: 'Language',
-    syncedAt: 'Updated',
+    syncedAt: 'Site synced',
     sourceRepo: 'View on GitHub',
     sourcePath: 'View source file path',
     prev: 'Previous',
@@ -109,6 +116,7 @@ const ui = {
     onThisPage: 'On this page',
     emptyToc: 'This page does not have navigable headings yet.',
     backToTop: 'Back to top',
+    wrap: 'Wrap lines',
     copy: 'Copy',
     copied: 'Copied',
     failed: 'Failed',
@@ -121,10 +129,13 @@ const docHeadings = headings
   .filter((item) => item.depth === 2)
   .map((item) => ({ ...item, text: item.text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '') }));
 const syncedText = new Date(syncedAt).toLocaleDateString(lang === 'en' ? 'en' : lang === 'zh-tw' ? 'zh-TW' : 'zh-CN');
+const stage = collection === 'stages' ? title.match(/^(Stage [\d.]+)\s+[—–-]\s+(.+)$/i) : null;
+const headingTitle = stage?.[2] || title;
+const translation = headingTitle.match(/（([a-zA-Z][a-zA-Z ]+)）$/u);
 const collectionHome = buildLangPath(lang, `/${collection}/`);
 ---
 <BaseLayout
-  title={`${title} · Awesome Agentic AI 学习站`}
+  title={`${title} · Awesome Agentic AI`}
   description={description}
   lang={lang}
   currentPath={currentPath}
@@ -155,12 +166,9 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
 
     <article class="markdown doc-article" data-doc-article>
       <header class="doc-header">
-        <nav class="doc-breadcrumb small" aria-label="Breadcrumb">
-          <a href={buildLangPath(lang, '/')}>{ui.home}</a>
-          <span aria-hidden="true">/</span>
-          <a href={collectionHome}>{taxonomy?.collectionLabel ?? collectionLabel}</a>
-        </nav>
-        <h1 class="doc-title">{title}</h1>
+        <Breadcrumb lang={lang} section={taxonomy?.collectionLabel ?? collectionLabel} href={collectionHome} current={stage?.[1]} />
+        <h1 class="doc-title">{translation ? <>{headingTitle.slice(0, -translation[0].length)} <span>{translation[1]}</span></> : headingTitle}</h1>
+        <StudyTools lang={lang} body={Astro.props.body} path={currentPath} />
       </header>
 
       {docHeadings.length > 0 && (
@@ -178,6 +186,7 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
         <slot />
       </div>
 
+      <Coach lang={lang} title={title} headings={docHeadings} />
       <p class="doc-source small">
         <a href={sourceUrl} target="_blank" rel="noreferrer">{ui.sourceRepo} ↗</a>
         <span aria-hidden="true">·</span>
@@ -203,7 +212,12 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
     </article>
   </div>
 
-  <button class="back-to-top" type="button" data-back-to-top>{ui.backToTop}</button>
+  <DiagramViewer lang={lang} />
+  <button class="back-to-top" type="button" data-back-to-top aria-label={ui.backToTop} title={ui.backToTop}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20V4M5 11l7-7 7 7"/>
+    </svg>
+  </button>
 
   <script type="application/json" id="doc-ui-labels" set:html={JSON.stringify(ui)} />
 </BaseLayout>
@@ -218,34 +232,28 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
     z-index: 60;
     background: var(--brand);
   }
-  .doc-header { margin-bottom: 2rem; }
-  .doc-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 0.75rem;
-    color: var(--muted);
-  }
-  .doc-breadcrumb a { color: var(--muted); text-decoration: none; }
-  .doc-breadcrumb a:hover { color: var(--text); }
-  .doc-title { font-size: clamp(1.75rem, 3vw, 2.3rem); line-height: 1.25; }
+  .doc-header { margin-bottom: 1.35rem; }
+  .doc-title span { color: var(--muted); font-size: .66em; font-weight: 450; letter-spacing: -.01em; margin-inline-start: .22em }
+  .sidebar-panel {scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-inline-end:1.1rem;border-inline-end:1px solid var(--line)}
+  .sidebar-panel .sidebar-home {color:var(--text);letter-spacing:0;font-size:.94rem;font-weight:600;padding-left:.65rem;margin-bottom:.9rem}
   .sidebar-home { display: block; text-decoration: none; }
   .sidebar-home:hover { color: var(--text); }
-  .collection-nav { display: grid; gap: 1px; }
+  .collection-nav { display: grid; gap: .18rem; }
   .collection-nav-link {
     display: flex;
     gap: 0.6rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0.5rem 0.65rem;
     border-radius: 7px;
     color: var(--muted);
     line-height: 1.5;
     font-size: 0.9rem;
   }
+  .collection-nav-link:not(.active) {color:var(--text-soft)}
   .collection-nav-link:hover { color: var(--text); background: var(--surface-2); }
   .collection-nav-link.active { color: var(--brand); background: var(--brand-soft); font-weight: 500; }
   .nav-index {
     flex: 0 0 1.6rem;
-    color: var(--line-strong);
+    color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.8rem;
     line-height: 1.85;
@@ -283,12 +291,13 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
   .doc-body :global(h4) { position: relative; }
   .doc-body :global(.heading-anchor) {
     opacity: 0;
-    margin-left: 0.4rem;
+    position:absolute;right:100%;padding-right:.4rem;
     color: var(--muted);
     font-size: 0.85em;
     text-decoration: none;
     transition: 140ms ease;
   }
+  @media(max-width:960px){.doc-body :global(.heading-anchor){position:static;margin-inline-start:.3rem;padding:0}}
   .doc-body :global(h2:hover .heading-anchor),
   .doc-body :global(h3:hover .heading-anchor),
   .doc-body :global(h4:hover .heading-anchor),
@@ -316,33 +325,6 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
   .doc-page-link:hover { border-color: var(--brand); }
   .doc-page-link:hover strong { color: var(--brand); }
   .doc-page-link.next { text-align: right; }
-  .doc-article :global(pre) { position: relative; }
-  .doc-article :global(.code-language-badge) {
-    position: absolute;
-    top: 0.7rem;
-    left: 1.1rem;
-    color: #8b919c;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .doc-article :global(.copy-code-button) {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.6rem;
-    border: 1px solid #2e323a;
-    background: #1f2228;
-    color: #b8bdc7;
-    border-radius: 6px;
-    padding: 0.25rem 0.55rem;
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: 140ms ease;
-  }
-  .doc-article :global(.copy-code-button:hover) { color: #fff; border-color: #444a55; }
-  .doc-article :global(.copy-code-button[data-copied='true']) { color: #9be2bd; border-color: #2f5a45; }
   .back-to-top {
     position: fixed;
     right: 1.25rem;
@@ -352,7 +334,7 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
     background: var(--surface);
     color: var(--muted);
     border-radius: 999px;
-    padding: 0.55rem 0.9rem;
+    display:grid;place-items:center;width:2.45rem;height:2.45rem;visibility:hidden;
     font: inherit;
     font-size: 0.85rem;
     cursor: pointer;
@@ -363,10 +345,10 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
     box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.2);
   }
   .back-to-top:hover { color: var(--text); }
-  .back-to-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-to-top.is-visible { visibility:visible;opacity: 1; pointer-events: auto; transform: translateY(0); }
   .mobile-toc { display: none; }
   @media (max-width: 960px) {
-    .mobile-toc { display: block; margin: -0.5rem 0 1.5rem; }
+    .mobile-toc { display: block; margin: 0 0 1.35rem; }
     .mobile-toc ul { margin: 0; padding: 0.5rem 1rem 0.75rem 2.1rem; }
     .mobile-toc li { margin: 0.2rem 0; }
     .mobile-toc a { color: var(--text-soft); text-decoration: none; }
@@ -380,21 +362,35 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
   const labels = labelsEl ? JSON.parse(labelsEl.textContent || '{}') : {};
 
   const setupCopyButtons = () => {
+    const observer = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        const wrap = target.parentElement?.querySelector<HTMLButtonElement>('.wrap-code');
+        if (wrap) wrap.hidden = !target.classList.contains('wrapped') && target.scrollWidth <= target.clientWidth;
+      }
+    });
     document.querySelectorAll('article.doc-article pre').forEach((pre) => {
       const code = pre.querySelector('code');
       if (!code) return;
 
-      if (!pre.querySelector('.code-language-badge')) {
-        const lang = (pre.getAttribute('data-language') || code.getAttribute('data-language') || '').trim();
-        if (lang) {
-          const badge = document.createElement('span');
-          badge.className = 'code-language-badge';
-          badge.textContent = lang;
-          pre.appendChild(badge);
-        }
-      }
+      const frame = document.createElement('div');
+      frame.className = 'code-frame';
+      const bar = document.createElement('div');
+      bar.className = 'code-bar';
+      const badge = document.createElement('span');
+      badge.className = 'code-language-badge';
+      badge.textContent = pre.getAttribute('data-language') || code.getAttribute('data-language') || 'text';
+      pre.before(frame);
+      frame.append(bar, pre);
+      const wrap = document.createElement('button');
+      wrap.type = 'button';
+      wrap.className = 'wrap-code';
+      wrap.setAttribute('aria-pressed','false');
+      wrap.textContent = labels.wrap;
+      wrap.hidden = true;
+      wrap.onclick = () => wrap.setAttribute('aria-pressed',String(pre.classList.toggle('wrapped')));
+      bar.append(badge, wrap);
+      observer.observe(pre);
 
-      if (pre.querySelector('.copy-code-button')) return;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'copy-code-button';
@@ -416,7 +412,7 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
           }, 1600);
         }
       });
-      pre.appendChild(button);
+      bar.appendChild(button);
     });
   };
 
@@ -471,7 +467,7 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
     const update = () => {
       let current = headings[0];
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top < 120) current = heading;
+        if (heading.getClientRects().length && heading.getBoundingClientRect().top < 120) current = heading;
       }
       links.forEach((link, id) => link.classList.toggle('is-active', id === current?.id));
     };
@@ -480,6 +476,32 @@ const collectionHome = buildLangPath(lang, `/${collection}/`);
   };
 
   const boot = () => {
+    document.querySelectorAll<HTMLTableElement>('.doc-body table').forEach(table => {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-scroll';
+      table.before(wrap);
+      wrap.append(table);
+      // On narrow screens a grouped reference table reads as one entry per row.
+      const headers = table.tHead?.rows[0]?.cells;
+      const groups = Array.from(table.tBodies);
+      if (headers && headers.length >= 4 && groups.length && groups.every(group =>
+        group.rows[0]?.cells[0]?.scope === 'rowgroup' &&
+        Array.from(group.rows).every(row => row.querySelectorAll('td').length === headers.length - 1)
+      )) {
+        wrap.classList.add('grouped-reference');
+        table.querySelectorAll('tbody tr').forEach(row => {
+          row.querySelectorAll('td').forEach((cell, i) => {
+            cell.dataset.column = headers[i+1].textContent?.trim();
+          });
+        });
+      }
+    });
+    document.querySelectorAll<HTMLElement>('.doc-body blockquote').forEach(quote => {
+      const text = quote.textContent?.trim() || '';
+      if (/^✅/.test(text)) quote.dataset.kind='success';
+      if (/^(⚠|❗)/.test(text)) quote.dataset.kind='warning';
+      if (/^(💡|📌)/.test(text)) quote.dataset.kind='note';
+    });
     setupTocHighlight();
     setupCopyButtons();
     setupHeadingAnchors();
