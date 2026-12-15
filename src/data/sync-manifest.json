@@ -1,9 +1,23 @@
 {
   "repoUrl": "https://github.com/WenyuChiou/awesome-agentic-ai-zh",
   "repoRef": "main",
-  "repoCommit": "c37a5c324ce77930bc05bc02919d81a3ff8a59fa",
-  "syncedAt": "2026-12-14T03:29:21.923Z",
+  "repoCommit": "d3439742a85cdb15ca2db57db8113f067e803a2e",
+  "syncedAt": "2026-12-15T09:45:11.798Z",
   "defaultLanguage": "zh-cn",
+  "changed": [
+    {
+      "path": "/en/branches/for-researcher/",
+      "added": false
+    },
+    {
+      "path": "/zh-tw/branches/for-researcher/",
+      "added": false
+    },
+    {
+      "path": "/branches/for-researcher/",
+      "added": false
+    }
+  ],
   "counts": {
     "stages": 30,
     "tracks": 9,
